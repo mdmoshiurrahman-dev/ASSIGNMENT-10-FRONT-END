@@ -110,7 +110,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, type: "spring", stiffness: 300 }}
-            className="group rounded-xl border border-border bg-surface p-6 hover:bg-card hover:shadow-lg transition-all group-hover:shadow-xl"
+            className="group rounded-xl border border-border bg-card p-6 hover:bg-muted hover:shadow-lg transition-all group-hover:shadow-xl"
           >
             <Search className="size-6 mb-3 text-primary group-hover:text-primary-foreground transition-colors" />
             <h3 className="font-medium mb-2">Curated Selection</h3>
@@ -121,7 +121,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 300 }}
-            className="group rounded-xl border border-border bg-surface p-6 hover:bg-card hover:shadow-lg transition-all group-hover:shadow-xl"
+            className="group rounded-xl border border-border bg-card p-6 hover:bg-muted hover:shadow-lg transition-all group-hover:shadow-xl"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" className="size-6 mb-3" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5" fill="current" />
@@ -137,7 +137,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, type: "spring", stiffness: 300 }}
-            className="group rounded-xl border border-border bg-surface p-6 hover:bg-card hover:shadow-lg transition-all group-hover:shadow-xl"
+            className="group rounded-xl border border-border bg-card p-6 hover:bg-muted hover:shadow-lg transition-all group-hover:shadow-xl"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" className="size-6 mb-3" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />

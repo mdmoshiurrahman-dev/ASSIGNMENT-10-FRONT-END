@@ -2,20 +2,20 @@
 
 import { Moon, Sun } from "lucide-react"
 import { motion } from "motion/react"
+import { useTheme } from "next-themes"
 
 /**
- * Dark/light mode toggle button.
- *
- * UI only for now — functionality is intentionally not implemented yet.
- * When wiring it up, connect it to next-themes (`useTheme`) and persist
- * the choice; the icon crossfade is already prepared below.
+ * Dark/light mode toggle button backed by next-themes.
  */
 export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme()
+
   return (
     <motion.button
       type="button"
       aria-label="Toggle theme"
       title="Toggle theme"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.94 }}
       className="relative grid size-9 place-items-center rounded-lg border border-border bg-background/60 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

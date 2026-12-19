@@ -21,7 +21,6 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import Image from "next/image"
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024 // 5 MB
 const ALLOWED_PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"]
@@ -212,6 +211,13 @@ export function RegisterForm() {
                   className="hidden"
                 />
               </div>
+              {photoError ? (
+                <p className="text-sm text-destructive">{photoError}</p>
+              ) : (
+                <FieldDescription>
+                  PNG, JPG or WEBP up to 5 MB. This will be your public avatar.
+                </FieldDescription>
+              )}
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
