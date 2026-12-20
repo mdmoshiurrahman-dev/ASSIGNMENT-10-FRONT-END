@@ -35,7 +35,7 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" variant="inset">
-      <SidebarHeader className="pt-3">
+      <SidebarHeader className="pt-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

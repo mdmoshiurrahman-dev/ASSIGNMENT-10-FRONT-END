@@ -127,4 +127,28 @@
   html {
     @apply font-sans;
   }
+
+  [data-slot="table-container"] {
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent)
+      var(--muted);
+  }
+
+  [data-slot="table-container"]::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  [data-slot="table-container"]::-webkit-scrollbar-track {
+    background: var(--muted);
+  }
+
+  [data-slot="table-container"]::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+
+  [data-slot="table-container"]::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+  }
 }

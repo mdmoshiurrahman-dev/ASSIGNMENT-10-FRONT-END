@@ -4,5 +4,6 @@ export const ENVIRONMENTVARIABLES = {
   betterAuthUrl: process.env.BETTER_AUTH_URL,
   googleClientId:process.env.GOOGLE_CLIENT_ID,
   googleClientSecret:process.env.GOOGLE_CLIENT_SECRET,
-  imgbbApi:process.env.NEXT_PUBLIC_IMGBB_API_KEY
+  imgbbApi:process.env.NEXT_PUBLIC_IMGBB_API_KEY,
+  apiBaseUrl:process.env.NEXT_PUBLIC_API_URL
 };
