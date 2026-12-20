@@ -18,13 +18,8 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { dashboardNav, DashboardRole, DashboardUser, findActiveNavItem } from "./sidebar-config";
 import { NavUser } from "./nav-user";
-import {
-  dashboardNav,
-  findActiveNavItem,
-  type DashboardRole,
-  type DashboardUser,
-} from "./sidebar-config";
 
 export function AppSidebar({
   role,

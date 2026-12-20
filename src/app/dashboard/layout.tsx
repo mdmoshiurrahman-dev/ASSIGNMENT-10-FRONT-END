@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { DashboardShell } from "@/components/dashboard/sidebar/dashboard-shell";
 
 export default function DashboardLayout({
   children,
