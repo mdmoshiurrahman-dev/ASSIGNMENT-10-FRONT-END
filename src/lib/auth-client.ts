@@ -6,4 +6,4 @@ export const authClient = createAuthClient({
   baseURL: ENVIRONMENTVARIABLES.betterAuthUrl,
 });
 
-export const { signIn, signUp, useSession } = authClient;
+export const { signIn, signUp, useSession, signOut } = authClient;
