@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+
 import { LockKeyhole, ShieldCheck, Sparkles } from "lucide-react"
 
 import { LoginForm } from "@/components/(auth)/login-form"
