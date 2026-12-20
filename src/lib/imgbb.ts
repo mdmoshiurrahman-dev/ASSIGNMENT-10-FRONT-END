@@ -1,13 +1,37 @@
-export async function uploadToImgbb(file: File, key: string) {
+import { ENVIRONMENTVARIABLES } from "@/app/env";
+
+type UploadImageResponse = {
+  success: boolean;
+  data: {
+    url: string;
+    display_url: string;
+    delete_url: string;
+  };
+};
+
+export const uploadImageToImgBB = async (
+  file: File,
+): Promise<string | false> => {
+  if (!file) {
+    throw new Error("Image file is required");
+  }
+
   const formData = new FormData();
   formData.append("image", file);
-  formData.append("key", key);
 
-  const res = await fetch(`https://api.imgbb.com/1/upload`, {
-    method: "POST",
-    body: formData,
-  });
+  const response = await fetch(
+    `https://api.imgbb.com/1/upload?key=${ENVIRONMENTVARIABLES.imgbbApi}`,
+    {
+      method: "POST",
+      body: formData,
+    },
+  );
 
-  const data = await res.json();
-  return data.data.url;
-}
+  const result: UploadImageResponse = await response.json();
+
+  if (!response.ok || !result.success) {
+    return false;
+  }
+  console.log(result.data.url)
+  return result.data.url;
+};

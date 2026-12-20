@@ -1,6 +1,6 @@
 import { ShieldCheck, Sparkles, Download } from "lucide-react"
 
-import { RegisterForm } from "./register-form"
+import { RegisterForm } from "../../../components/(auth)/register-form"
 
 const highlights = [
   {

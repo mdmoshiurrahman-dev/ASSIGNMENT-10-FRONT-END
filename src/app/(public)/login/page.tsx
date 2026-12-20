@@ -62,9 +62,8 @@ export default function Login() {
           </p>
         </div>
 
-        <Suspense fallback={<div className="h-96 w-full max-w-md animate-pulse rounded-xl bg-muted" />}>
+       
           <LoginForm />
-        </Suspense>
       </section>
     </div>
   )

@@ -1,26 +1,30 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useSearchParams } from "next/navigation"
-import { useState } from "react"
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react"
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import GoogleLogin from "./GoogleLogin";
+import { signIn } from "@/lib/auth-client";
+import { toast } from "../ui/toast";
+import { Spinner } from "../ui/spinner";
 
 function GoogleIcon() {
   return (
@@ -42,7 +46,7 @@ function GoogleIcon() {
         d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.33 6.6l3.98 3.1C6.25 6.86 8.89 4.75 12 4.75Z"
       />
     </svg>
-  )
+  );
 }
 
 function PasswordInput({
@@ -50,11 +54,11 @@ function PasswordInput({
   name,
   autoComplete,
 }: {
-  id: string
-  name: string
-  autoComplete: string
+  id: string;
+  name: string;
+  autoComplete: string;
 }) {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(false);
 
   return (
     <div className="relative">
@@ -63,7 +67,7 @@ function PasswordInput({
         id={id}
         name={name}
         type={visible ? "text" : "password"}
-        placeholder="••••••••"
+        placeholder=""
         autoComplete={autoComplete}
         required
         className="h-10 pl-9 pr-10"
@@ -74,40 +78,55 @@ function PasswordInput({
         aria-label={visible ? "Hide password" : "Show password"}
         className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
       >
-        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        {!visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
-  )
+  );
 }
 
 export function LoginForm() {
-  const searchParams = useSearchParams()
-  const redirectTo = searchParams.get("redirect")
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = Object.fromEntries(new FormData(event.currentTarget))
-    console.log("Login form data:", { ...data, redirect: redirectTo })
+  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect");
+  const router = useRouter();
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as {
+      email: string;
+      password: string;
+      rememberMe: string;
+    };
+    const res = await signIn.email({
+      email: data.email,
+      password: data.password,
+      rememberMe: data.rememberMe ? true : false,
+    });
+    if (res.error) {
+      toast.add({
+        type: "error",
+        description: res.error.message,
+      });
+      setLoading(false);
+    }
+    if (res.data?.token) {
+      setLoading(false);
+      toast.add({
+        type: "success",
+        description: "Login success",
+      });
+      router.push(redirectTo ? redirectTo : "/");
+    }
   }
 
   return (
     <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="gap-1.5">
         <CardTitle className="text-2xl">Welcome back</CardTitle>
-        <CardDescription>
-          Sign in to continue to PixelMart.
-        </CardDescription>
+        <CardDescription>Sign in to continue to PixelMart.</CardDescription>
       </CardHeader>
 
       <CardContent>
-        {redirectTo && (
-          <p className="mb-5 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-muted-foreground">
-            You&apos;ll be returned to{" "}
-            <span className="font-medium text-foreground">{redirectTo}</span>{" "}
-            after signing in.
-          </p>
-        )}
-
         <form onSubmit={handleSubmit}>
           <FieldGroup className="gap-5">
             <Field>
@@ -118,7 +137,6 @@ export function LoginForm() {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="jane@example.com"
                   autoComplete="email"
                   required
                   className="h-10 pl-9"
@@ -143,15 +161,12 @@ export function LoginForm() {
             </Field>
 
             <Button type="submit" className="h-10 w-full">
-              Sign in
+              {loading ? <Spinner /> : "Sign in"}
             </Button>
 
             <FieldSeparator>or continue with</FieldSeparator>
 
-            <Button type="button" variant="outline" className="h-10 w-full gap-2">
-              <GoogleIcon />
-              Google
-            </Button>
+            <GoogleLogin />
           </FieldGroup>
         </form>
 
@@ -166,5 +181,5 @@ export function LoginForm() {
         </p>
       </CardContent>
     </Card>
-  )
+  );
 }
