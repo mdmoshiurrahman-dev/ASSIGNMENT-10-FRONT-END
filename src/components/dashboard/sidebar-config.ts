@@ -17,47 +17,42 @@ import {
 export type DashboardRole = "buyer" | "seller" | "admin";
 
 export type DashboardUser = {
-  id?: string;
   name?: string | null;
   email?: string | null;
   image?: string | null;
   role?: string | null;
 };
 
-export type DashboardNavItem = {
+type DashboardNavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
 };
 
-export type DashboardNavGroup = {
+type DashboardNavGroup = {
   label: string;
   items: DashboardNavItem[];
 };
 
-export type DashboardRoleMeta = {
+type DashboardRoleMeta = {
   label: string;
-  title: string;
   badgeClassName: string;
   profileHref?: string;
 };
 
-export const dashboardRoleMeta: Record<DashboardRole, DashboardRoleMeta> = {
+const dashboardRoleMeta: Record<DashboardRole, DashboardRoleMeta> = {
   buyer: {
     label: "Buyer",
-    title: "Buyer Dashboard",
     badgeClassName: "bg-primary/10 text-primary ring-primary/20",
     profileHref: "/dashboard/buyer/profile",
   },
   seller: {
     label: "Seller",
-    title: "Seller Dashboard",
     badgeClassName: "bg-accent text-accent-foreground ring-accent-foreground/15",
     profileHref: "/dashboard/seller/profile",
   },
   admin: {
     label: "Admin",
-    title: "Admin Dashboard",
     badgeClassName: "bg-secondary text-secondary-foreground ring-secondary-foreground/15",
   },
 };
@@ -216,30 +211,11 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
   ],
 };
 
-export function normalizeRole(role?: string | null): DashboardRole | null {
-  const normalized = role?.trim().toLowerCase();
-
-  if (
-    normalized === "buyer" ||
-    normalized === "seller" ||
-    normalized === "admin"
-  ) {
-    return normalized;
-  }
-
-  return null;
-}
-
-export function getRoleFromPathname(pathname: string): DashboardRole | null {
-  const segment = pathname.split("/")[2];
-  return normalizeRole(segment);
-}
-
 export function getRoleMeta(role: DashboardRole): DashboardRoleMeta {
   return dashboardRoleMeta[role];
 }
 
-export function isNavItemActive(pathname: string, href: string): boolean {
+function isNavItemActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

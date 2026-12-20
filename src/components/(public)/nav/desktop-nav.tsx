@@ -32,7 +32,7 @@ export function DesktopNav() {
             key={link.href}
             href={
               link.href === "/dashboard"
-                ? `/dashboard/${(session.data?.user as unknown as { role?: string } | undefined)?.role ?? ""}`
+                ? `/dashboard/${session.data?.user.role ?? ""}`
                 : link.href
             }
             aria-current={active ? "page" : undefined}
