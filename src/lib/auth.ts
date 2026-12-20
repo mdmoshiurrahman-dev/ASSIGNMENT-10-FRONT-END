@@ -28,13 +28,13 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "Buyer",
+        defaultValue: "buyer",
         input: false,
       },
       status: {
         type: "string",
         required: false,
-        defaultValue: "Active",
+        defaultValue: "active",
         input: false,
       },
     },
