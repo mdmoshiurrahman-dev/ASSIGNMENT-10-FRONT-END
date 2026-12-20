@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Home, LogIn, ShieldAlert } from "lucide-react";
+import { Home, ShieldAlert } from "lucide-react";
 
 import { Brand } from "@/components/(public)/nav/brand";
 import { ThemeToggle } from "@/components/(public)/nav/theme-toggle";
