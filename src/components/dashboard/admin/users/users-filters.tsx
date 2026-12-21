@@ -78,6 +78,9 @@ export function UsersFilters() {
     (updates: FilterUpdates) => {
       const params = new URLSearchParams(searchParams.toString());
 
+      // Changing any filter should return the user to the first page.
+      params.delete("page");
+
       if (updates.search !== undefined) {
         const search = updates.search.trim();
         if (search) {

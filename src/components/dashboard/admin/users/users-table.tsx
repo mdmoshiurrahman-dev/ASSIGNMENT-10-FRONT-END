@@ -14,11 +14,10 @@ import { UserTableRow } from "./user-table-row";
 import { USER_TABLE_COLUMNS } from "./user-utils";
 
 type UsersTableProps = {
-  getUsers: () => Promise<AdminUser[]>;
+  users: AdminUser[];
 };
 
-export async function UsersTable({ getUsers }: UsersTableProps) {
-  const users = await getUsers();
+export function UsersTable({ users }: UsersTableProps) {
 
   return (
     <Card className="gap-0 overflow-hidden py-0">

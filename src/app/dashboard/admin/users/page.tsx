@@ -2,19 +2,18 @@ import { Suspense } from "react";
 
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
+  type AdminUsersResult,
   DEFAULT_ROLE_FILTER,
   DEFAULT_STATUS_FILTER,
   parsePage,
   parseRoleFilter,
   parseStatusFilter,
   UsersFilters,
-  UsersPagination,
-  UsersTable,
+  UsersTableSection,
   UsersTableSkeleton,
 } from "@/components/dashboard/admin/users";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
-import { getSessionFormServer } from "@/lib/getSessionFormServer";
 import type { AdminUserDocument } from "@/types";
 
 type AdminUsersPageProps = {
@@ -26,11 +25,20 @@ type AdminUsersPageProps = {
   }>;
 };
 
-// Temporary placeholder until the API returns pagination metadata.
-const PLACEHOLDER_TOTAL_PAGES = 5;
-
 function getQueryValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function createEmptyUsersResult(page: number): AdminUsersResult {
+  return {
+    users: [],
+    meta: {
+      totalCount: 0,
+      currentPage: page,
+      totalPages: 0,
+      pageSize: 0,
+    },
+  };
 }
 
 export default async function AdminUsersRoute({
@@ -42,7 +50,7 @@ export default async function AdminUsersRoute({
   const status = parseStatusFilter(getQueryValue(params.status));
   const page = parsePage(getQueryValue(params.page));
 
-  async function getUsers(): Promise<AdminUserDocument["data"]> {
+  async function getUsers(): Promise<AdminUsersResult> {
     const query = new URLSearchParams();
 
     if (search) {
@@ -54,35 +62,41 @@ export default async function AdminUsersRoute({
     if (status !== DEFAULT_STATUS_FILTER) {
       query.set("status", status);
     }
+    query.set("page", String(page));
 
     const queryString = query.toString();
     const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/users${
       queryString ? `?${queryString}` : ""
     }`;
-    const [token, session] = await Promise.all([
-      getJwtInServer(),
-      getSessionFormServer(),
-    ]);
-    const currentUserId = session?.user.id;
+    const token = await getJwtInServer();
 
     try {
       const res = await fetcher(url, token, "GET", undefined, "no-store");
       if (!res.ok) {
-        return [];
+        return createEmptyUsersResult(page);
       }
 
       const userData: AdminUserDocument = await res.json();
 
-      return userData.success && Array.isArray(userData.data)
-        ? userData.data.filter((user) => user._id !== currentUserId)
-        : [];
+      if (
+        !userData.success ||
+        !Array.isArray(userData.data) ||
+        !userData.meta
+      ) {
+        return createEmptyUsersResult(page);
+      }
+
+      return {
+        users: userData.data,
+        meta: userData.meta,
+      };
     } catch (error) {
       console.error("Failed to fetch admin users:", error);
-      return [];
+      return createEmptyUsersResult(page);
     }
   }
 
-  const filterKey = `${search}|${role}|${status}`;
+  const filterKey = `${search}|${role}|${status}|${page}`;
 
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
@@ -97,13 +111,7 @@ export default async function AdminUsersRoute({
         <UsersFilters />
       </Suspense>
       <Suspense key={filterKey} fallback={<UsersTableSkeleton />}>
-        <UsersTable getUsers={getUsers} />
-      </Suspense>
-      <Suspense fallback={<div className="h-9" />}>
-        <UsersPagination
-          currentPage={page}
-          totalPages={PLACEHOLDER_TOTAL_PAGES}
-        />
+        <UsersTableSection getUsers={getUsers} />
       </Suspense>
     </div>
   );

@@ -15,8 +15,10 @@ import {
 type PaginationRangeItem = number | "ellipsis";
 
 type UsersPaginationProps = {
-  currentPage?: number;
-  totalPages?: number;
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+  pageSize: number;
 };
 
 function getPaginationRange(
@@ -55,13 +57,15 @@ function getPaginationRange(
 }
 
 export function UsersPagination({
-  currentPage = 1,
-  totalPages = 1,
+  currentPage,
+  totalPages,
+  totalCount,
+  pageSize,
 }: UsersPaginationProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  if (totalPages <= 1) {
+  if (totalPages <= 1 || totalCount <= 0 || pageSize <= 0) {
     return null;
   }
 
@@ -69,6 +73,8 @@ export function UsersPagination({
   const pageRange = getPaginationRange(activePage, totalPages);
   const isPreviousDisabled = activePage <= 1;
   const isNextDisabled = activePage >= totalPages;
+  const startItem = (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, totalCount);
 
   function createPageHref(page: number): string {
     const params = new URLSearchParams(searchParams.toString());
@@ -82,54 +88,64 @@ export function UsersPagination({
     const query = params.toString();
     return query ? `${pathname}?${query}` : pathname;
   }
-  
+
   return (
-    <Pagination aria-label="Users pagination">
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious
-            href={
-              isPreviousDisabled
-                ? undefined
-                : createPageHref(activePage - 1)
-            }
-            aria-disabled={isPreviousDisabled}
-            tabIndex={isPreviousDisabled ? -1 : undefined}
-            className={
-              isPreviousDisabled ? "pointer-events-none opacity-50" : undefined
-            }
-          />
-        </PaginationItem>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        Showing {startItem}–{endItem} of {totalCount}{" "}
+        {totalCount === 1 ? "user" : "users"}
+      </p>
 
-        {pageRange.map((item, index) =>
-          item === "ellipsis" ? (
-            <PaginationItem key={`ellipsis-${index}`}>
-              <PaginationEllipsis />
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={item}>
-              <PaginationLink
-                href={createPageHref(item)}
-                isActive={item === activePage}
-                aria-label={`Go to page ${item}`}
-              >
-                {item}
-              </PaginationLink>
-            </PaginationItem>
-          ),
-        )}
+      <Pagination
+        aria-label="Users pagination"
+        className="mx-0 w-full justify-center sm:w-auto sm:justify-end"
+      >
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              href={
+                isPreviousDisabled
+                  ? undefined
+                  : createPageHref(activePage - 1)
+              }
+              aria-disabled={isPreviousDisabled}
+              tabIndex={isPreviousDisabled ? -1 : undefined}
+              className={
+                isPreviousDisabled ? "pointer-events-none opacity-50" : undefined
+              }
+            />
+          </PaginationItem>
 
-        <PaginationItem>
-          <PaginationNext
-            href={isNextDisabled ? undefined : createPageHref(activePage + 1)}
-            aria-disabled={isNextDisabled}
-            tabIndex={isNextDisabled ? -1 : undefined}
-            className={
-              isNextDisabled ? "pointer-events-none opacity-50" : undefined
-            }
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
+          {pageRange.map((item, index) =>
+            item === "ellipsis" ? (
+              <PaginationItem key={`ellipsis-${index}`}>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ) : (
+              <PaginationItem key={item}>
+                <PaginationLink
+                  href={createPageHref(item)}
+                  isActive={item === activePage}
+                  aria-label={`Go to page ${item}`}
+                >
+                  {item}
+                </PaginationLink>
+              </PaginationItem>
+            ),
+          )}
+
+          <PaginationItem>
+            <PaginationNext
+              href={isNextDisabled ? undefined : createPageHref(activePage + 1)}
+              aria-disabled={isNextDisabled}
+              tabIndex={isNextDisabled ? -1 : undefined}
+              className={
+                isNextDisabled ? "pointer-events-none opacity-50" : undefined
+              }
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
   );
 }

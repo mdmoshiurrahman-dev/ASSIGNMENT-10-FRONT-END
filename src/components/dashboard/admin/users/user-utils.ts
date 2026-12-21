@@ -21,9 +21,14 @@ export const DEFAULT_STATUS_FILTER = "all";
 export const DEFAULT_PAGE = 1;
 
 export function parsePage(value: string | null | undefined): number {
-  const page = Number.parseInt(value ?? "", 10);
+  const trimmed = value?.trim() ?? "";
 
-  return Number.isFinite(page) && page > 0 ? page : DEFAULT_PAGE;
+  if (!/^[1-9]\d*$/.test(trimmed)) {
+    return DEFAULT_PAGE;
+  }
+
+  const page = Number(trimmed);
+  return Number.isSafeInteger(page) ? page : DEFAULT_PAGE;
 }
 
 export const ROLE_FILTER_OPTIONS: Option<string>[] = [
