@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { ENVIRONMENTVARIABLES } from "@/app/env";
-import { UsersFilters, UsersTable } from "@/components/dashboard/admin/users";
+import {
+  UsersFilters,
+  UsersTable,
+  UsersTableSkeleton,
+} from "@/components/dashboard/admin/users";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 import type { AdminUserDocument } from "@/types";
@@ -24,8 +30,7 @@ async function getUsers(): Promise<AdminUserDocument["data"]> {
   }
 }
 
-export default async function AdminUsersRoute() {
-  const users = await getUsers();
+export default function AdminUsersRoute() {
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
       <header className="flex flex-col gap-1">
@@ -36,7 +41,9 @@ export default async function AdminUsersRoute() {
       </header>
 
       <UsersFilters />
-      <UsersTable users={users} />
+      <Suspense fallback={<UsersTableSkeleton />}>
+        <UsersTable getUsers={getUsers} />
+      </Suspense>
     </div>
   );
 }

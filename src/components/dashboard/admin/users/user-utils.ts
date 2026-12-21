@@ -26,6 +26,13 @@ export const STATUS_FILTER_OPTIONS: Option<string>[] = [
   ...USER_STATUS_OPTIONS,
 ];
 
+export const USER_TABLE_COLUMNS = [
+  { label: "User", className: "px-4" },
+  { label: "Role", className: "px-4" },
+  { label: "Status", className: "px-4" },
+  { label: "Actions", className: "px-4 text-right" },
+];
+
 export function formatLabel(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }

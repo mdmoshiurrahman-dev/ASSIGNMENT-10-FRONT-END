@@ -11,21 +11,21 @@ import { cn } from "@/lib/utils";
 
 import type { AdminUser } from "./types";
 import { UserTableRow } from "./user-table-row";
+import { USER_TABLE_COLUMNS } from "./user-utils";
 
-const columns = [
-  { label: "User", className: "px-4" },
-  { label: "Role", className: "px-4" },
-  { label: "Status", className: "px-4" },
-  { label: "Actions", className: "px-4 text-right" },
-];
+type UsersTableProps = {
+  getUsers: () => Promise<AdminUser[]>;
+};
 
-export function UsersTable({ users }: { users: AdminUser[] }) {
+export async function UsersTable({ getUsers }: UsersTableProps) {
+  const users = await getUsers();
+
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <Table className="min-w-[640px]">
         <TableHeader className="bg-muted/50">
           <TableRow className="hover:bg-transparent">
-            {columns.map((column) => (
+            {USER_TABLE_COLUMNS.map((column) => (
               <TableHead
                 key={column.label}
                 className={cn(
@@ -43,7 +43,7 @@ export function UsersTable({ users }: { users: AdminUser[] }) {
           {users.length === 0 ? (
             <TableRow className="hover:bg-transparent">
               <TableCell
-                colSpan={columns.length}
+                colSpan={USER_TABLE_COLUMNS.length}
                 className="h-24 text-center text-sm text-muted-foreground"
               >
                 No users found.
