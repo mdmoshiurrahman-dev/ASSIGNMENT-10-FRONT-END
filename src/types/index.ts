@@ -17,3 +17,28 @@ export interface AdminUserDocument {
   message: string;
   success: boolean;
 }
+
+export interface AdminUserDetail {
+  _id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: "buyer" | "seller" | "admin";
+  status: "active" | "blocked";
+  phone: string | null;
+  bio: string | null;
+  storeName: string | null;
+  storeDescription: string | null;
+  contactEmail: string | null;
+  isVerifiedSeller: boolean;
+  verificationStatus: "none" | "pending" | "approved" | "rejected";
+  verifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminUserDetailResponse {
+  success: boolean;
+  message?: string;
+  data: AdminUserDetail;
+}

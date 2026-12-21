@@ -6,3 +6,5 @@ export type AdminUsersResult = {
   users: AdminUser[];
   meta: AdminUsersMeta;
 };
+
+export type { AdminUserDetail } from "@/types";
