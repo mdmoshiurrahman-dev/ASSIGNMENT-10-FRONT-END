@@ -109,7 +109,6 @@ export function RegisterForm() {
       event.target.value = "";
       return;
     }
-
     setPhotoError(null);
     if (photo) URL.revokeObjectURL(photo.url);
     setPhoto({ file, url: URL.createObjectURL(file) });
@@ -124,19 +123,17 @@ export function RegisterForm() {
 
   const onSubmit = async (values: SignUpValues) => {
     setIsPending(true);
-    if (!photo?.file) {
-      return setPhotoError("Please select a profile image");
-    }
-    const imageUrl = await uploadImageToImgBB(photo?.file);
-    if (!imageUrl) {
-      return setPhotoError("Failed to upload image");
-    }
+    const imageUrl = await uploadImageToImgBB(
+      photo?.file ? photo?.file : undefined,
+    );
     const { error } = await signUp.email({
       name: `${values.firstName} ${values.lastName}`.trim(),
       email: values.email,
       password: values.password,
       callbackURL: "/dashboard/buyer",
-      image: imageUrl,
+      ...(imageUrl && {
+        image: imageUrl as string,
+      }),
     });
 
     if (error) {
@@ -221,9 +218,10 @@ export function RegisterForm() {
                   className="hidden"
                 />
               </div>
-              {photoError && (
-                <p className="text-sm text-destructive">{photoError}</p>
-              )}
+              {photoError ||
+                (!photo && (
+                  <p className="text-sm text-destructive">{photoError}</p>
+                ))}
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">

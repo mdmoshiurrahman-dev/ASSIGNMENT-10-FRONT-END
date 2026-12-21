@@ -42,3 +42,24 @@ export interface AdminUserDetailResponse {
   message?: string;
   data: AdminUserDetail;
 }
+
+export type SellerApplicationStatus = "pending" | "approved" | "rejected";
+
+export interface SellerApplication {
+  _id: string;
+  userId: string;
+  storeName: string;
+  storeDescription: string;
+  portfolioOrWebsite: string | null;
+  status: SellerApplicationStatus;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SellerApplicationResponse {
+  success: boolean;
+  message?: string;
+  data: SellerApplication | null;
+}

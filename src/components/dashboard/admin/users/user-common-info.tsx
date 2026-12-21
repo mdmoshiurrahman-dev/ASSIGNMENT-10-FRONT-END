@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import type { AdminUserDetail } from "./types";
 import { CopyableUserId } from "./copyable-user-id";
 import { DetailField } from "./user-detail-field";
-import { formatDateTime } from "./user-detail-utils";
+import { formatDateTime } from "@/lib/format-date";
 
 type UserCommonInfoProps = {
   user: AdminUserDetail;

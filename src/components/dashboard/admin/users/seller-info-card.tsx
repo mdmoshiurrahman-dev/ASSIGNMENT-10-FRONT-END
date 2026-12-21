@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import type { AdminUserDetail } from "./types";
 import { DetailField } from "./user-detail-field";
-import { formatDateTime } from "./user-detail-utils";
+import { formatDateTime } from "@/lib/format-date";
 import { formatLabel } from "./user-utils";
 
 const verificationStyles: Record<

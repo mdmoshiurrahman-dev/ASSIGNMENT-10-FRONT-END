@@ -3,6 +3,7 @@ import {
   Flag,
   LayoutDashboard,
   Package,
+  PersonStanding,
   PlusCircle,
   ReceiptText,
   ShoppingBag,
@@ -48,12 +49,14 @@ const dashboardRoleMeta: Record<DashboardRole, DashboardRoleMeta> = {
   },
   seller: {
     label: "Seller",
-    badgeClassName: "bg-accent text-accent-foreground ring-accent-foreground/15",
+    badgeClassName:
+      "bg-accent text-accent-foreground ring-accent-foreground/15",
     profileHref: "/dashboard/seller/profile",
   },
   admin: {
     label: "Admin",
-    badgeClassName: "bg-secondary text-secondary-foreground ring-secondary-foreground/15",
+    badgeClassName:
+      "bg-secondary text-secondary-foreground ring-secondary-foreground/15",
   },
 };
 
@@ -81,6 +84,11 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           title: "Reviews",
           href: "/dashboard/buyer/reviews",
           icon: Star,
+        },
+        {
+          title: "Become a Seller",
+          href: "/dashboard/buyer/seller_application",
+          icon: PersonStanding,
         },
       ],
     },

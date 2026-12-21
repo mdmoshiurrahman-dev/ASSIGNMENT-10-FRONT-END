@@ -10,10 +10,10 @@ type UploadImageResponse = {
 };
 
 export const uploadImageToImgBB = async (
-  file: File,
+  file: File | undefined
 ): Promise<string | false> => {
   if (!file) {
-    throw new Error("Image file is required");
+    return false;
   }
 
   const formData = new FormData();
@@ -32,6 +32,5 @@ export const uploadImageToImgBB = async (
   if (!response.ok || !result.success) {
     return false;
   }
-  console.log(result.data.url)
   return result.data.url;
 };
