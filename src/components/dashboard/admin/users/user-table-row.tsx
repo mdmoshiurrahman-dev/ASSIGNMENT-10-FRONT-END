@@ -1,13 +1,11 @@
-import { Eye } from "lucide-react";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 
 import type { AdminUser } from "./types";
 import { UserRoleDropdown } from "./user-role-dropdown";
 import { UserStatusDropdown } from "./user-status-dropdown";
 import { getInitials } from "./user-utils";
+import NavigateUserDetailsButton from "./NavigateUserDetailsButton";
 
 export function UserTableRow({ user }: { user: AdminUser }) {
   return (
@@ -38,15 +36,7 @@ export function UserTableRow({ user }: { user: AdminUser }) {
       </TableCell>
 
       <TableCell className="px-4 py-3 text-right">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`View details for ${user.name}`}
-        >
-          <Eye data-icon="inline-start" aria-hidden="true" />
-          View
-        </Button>
+       <NavigateUserDetailsButton userId={user._id} name={user.name} />
       </TableCell>
     </TableRow>
   );
