@@ -8,11 +8,17 @@ import {
 } from "@/components/dashboard/admin/users";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
+import { getSessionFormServer } from "@/lib/getSessionFormServer";
 import type { AdminUserDocument } from "@/types";
 
 async function getUsers(): Promise<AdminUserDocument["data"]> {
   const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/users`;
-  const token = await getJwtInServer();
+  const [token, session] = await Promise.all([
+    getJwtInServer(),
+    getSessionFormServer(),
+  ]);
+  const currentUserId = session?.user.id;
+
   try {
     const res = await fetcher(url, token, "GET", undefined, "no-store");
     if (!res.ok) {
@@ -22,7 +28,7 @@ async function getUsers(): Promise<AdminUserDocument["data"]> {
     const userData: AdminUserDocument = await res.json();
 
     return userData.success && Array.isArray(userData.data)
-      ? userData.data
+      ? userData.data.filter((user) => user._id !== currentUserId)
       : [];
   } catch (error) {
     console.error("Failed to fetch admin users:", error);
@@ -40,7 +46,9 @@ export default function AdminUsersRoute() {
         </p>
       </header>
 
-      <UsersFilters />
+      <Suspense fallback={<div className="h-8" />}>
+        <UsersFilters />
+      </Suspense>
       <Suspense fallback={<UsersTableSkeleton />}>
         <UsersTable getUsers={getUsers} />
       </Suspense>

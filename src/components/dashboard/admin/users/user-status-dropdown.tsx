@@ -1,7 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
+import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +12,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 import { cn } from "@/lib/utils";
 
 import type { AdminUser } from "./types";
@@ -21,14 +27,70 @@ const statusStyles: Record<AdminUser["status"], string> = {
     "border-destructive/20 bg-destructive/10 text-destructive dark:bg-destructive/20",
 };
 
+type UpdateUserStatusResponse = {
+  success?: boolean;
+  message?: string;
+};
+
 type UserStatusDropdownProps = {
   user: AdminUser;
 };
 
 export function UserStatusDropdown({ user }: UserStatusDropdownProps) {
-  function handleStatusChange(status: AdminUser["status"]) {
-    // TODO: Replace with the account status update API call.
-    console.log(`Status change requested for ${user.email}:`, status);
+  const router = useRouter();
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  async function handleStatusChange(status: AdminUser["status"]) {
+    if (status === user.status || isUpdating) {
+      return;
+    }
+
+    setIsUpdating(true);
+
+    try {
+      const token = await getJwtTokenInClient();
+
+      if (!token) {
+        toast.add({
+          type: "error",
+          description: "Your session has expired. Please sign in again.",
+        });
+        return;
+      }
+
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/users/${user._id}/status`,
+        token,
+        "PATCH",
+        { status },
+      );
+
+      const data = (await res.json().catch(() => null)) as
+        | UpdateUserStatusResponse
+        | null;
+
+      if (!res.ok || !data?.success) {
+        toast.add({
+          type: "error",
+          description: data?.message || "Failed to update user status.",
+        });
+        return;
+      }
+
+      toast.add({
+        type: "success",
+        description: `${user.name} is now ${formatLabel(status)}.`,
+      });
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to update user status:", error);
+      toast.add({
+        type: "error",
+        description: "Failed to update user status. Please try again.",
+      });
+    } finally {
+      setIsUpdating(false);
+    }
   }
 
   return (
@@ -39,6 +101,7 @@ export function UserStatusDropdown({ user }: UserStatusDropdownProps) {
             type="button"
             variant="outline"
             size="sm"
+            disabled={isUpdating}
             aria-label={`Change status for ${user.name}`}
             className={cn(
               "h-7 gap-1 rounded-full px-2.5 text-xs font-medium shadow-none",
@@ -59,7 +122,7 @@ export function UserStatusDropdown({ user }: UserStatusDropdownProps) {
           return (
             <DropdownMenuItem
               key={option.value}
-              disabled={isCurrent}
+              disabled={isCurrent || isUpdating}
               onClick={() => handleStatusChange(option.value)}
             >
               <Check

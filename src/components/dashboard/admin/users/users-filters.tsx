@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,22 +18,163 @@ import { ROLE_FILTER_OPTIONS, STATUS_FILTER_OPTIONS } from "./user-utils";
 
 const DEFAULT_ROLE = "all";
 const DEFAULT_STATUS = "all";
+const SEARCH_DEBOUNCE_MS = 350;
+
+function parseRole(value: string | null): string {
+  if (!value) {
+    return DEFAULT_ROLE;
+  }
+
+  return ROLE_FILTER_OPTIONS.some((option) => option.value === value)
+    ? value
+    : DEFAULT_ROLE;
+}
+
+function parseStatus(value: string | null): string {
+  if (!value) {
+    return DEFAULT_STATUS;
+  }
+
+  return STATUS_FILTER_OPTIONS.some((option) => option.value === value)
+    ? value
+    : DEFAULT_STATUS;
+}
+
+type FilterUpdates = {
+  search?: string;
+  role?: string;
+  status?: string;
+};
 
 export function UsersFilters() {
-  // UI-only state for now. Filtering and searching are not wired up yet.
-  const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState(DEFAULT_ROLE);
-  const [statusFilter, setStatusFilter] = useState(DEFAULT_STATUS);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const searchParam = searchParams.get("search") ?? "";
+  const roleParam = parseRole(searchParams.get("role"));
+  const statusParam = parseStatus(searchParams.get("status"));
+
+  const [searchQuery, setSearchQuery] = useState(searchParam);
+  const [roleFilter, setRoleFilter] = useState(roleParam);
+  const [statusFilter, setStatusFilter] = useState(statusParam);
+  const [lastUrlFilters, setLastUrlFilters] = useState({
+    search: searchParam,
+    role: roleParam,
+    status: statusParam,
+  });
+
+  // Keep local filter state in sync when the URL changes (back/forward or clear).
+  if (
+    lastUrlFilters.search !== searchParam ||
+    lastUrlFilters.role !== roleParam ||
+    lastUrlFilters.status !== statusParam
+  ) {
+    setLastUrlFilters({
+      search: searchParam,
+      role: roleParam,
+      status: statusParam,
+    });
+
+    if (lastUrlFilters.search !== searchParam) {
+      setSearchQuery(searchParam);
+    }
+
+    if (lastUrlFilters.role !== roleParam) {
+      setRoleFilter(roleParam);
+    }
+
+    if (lastUrlFilters.status !== statusParam) {
+      setStatusFilter(statusParam);
+    }
+  }
+
+  const updateQueryParams = useCallback(
+    (updates: FilterUpdates) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      if (updates.search !== undefined) {
+        const search = updates.search.trim();
+        if (search) {
+          params.set("search", search);
+        } else {
+          params.delete("search");
+        }
+      }
+
+      if (updates.role !== undefined) {
+        if (updates.role === DEFAULT_ROLE) {
+          params.delete("role");
+        } else {
+          params.set("role", updates.role);
+        }
+      }
+
+      if (updates.status !== undefined) {
+        if (updates.status === DEFAULT_STATUS) {
+          params.delete("status");
+        } else {
+          params.set("status", updates.status);
+        }
+      }
+
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
+
+  useEffect(() => {
+    const trimmedSearch = searchQuery.trim();
+
+    if (trimmedSearch === searchParam) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      updateQueryParams({ search: trimmedSearch });
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery, searchParam, updateQueryParams]);
 
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
     roleFilter !== DEFAULT_ROLE ||
     statusFilter !== DEFAULT_STATUS;
 
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+  }
+
+  function handleClearSearch() {
+    setSearchQuery("");
+    updateQueryParams({ search: "" });
+  }
+
+  function handleRoleChange(value: string | null) {
+    const nextRole = parseRole(value);
+    setRoleFilter(nextRole);
+    updateQueryParams({ role: nextRole });
+  }
+
+  function handleStatusChange(value: string | null) {
+    const nextStatus = parseStatus(value);
+    setStatusFilter(nextStatus);
+    updateQueryParams({ status: nextStatus });
+  }
+
   function handleClearFilters() {
     setSearchQuery("");
     setRoleFilter(DEFAULT_ROLE);
     setStatusFilter(DEFAULT_STATUS);
+    updateQueryParams({
+      search: "",
+      role: DEFAULT_ROLE,
+      status: DEFAULT_STATUS,
+    });
   }
 
   return (
@@ -44,7 +186,7 @@ export function UsersFilters() {
         />
         <Input
           value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
+          onChange={(event) => handleSearchChange(event.target.value)}
           placeholder="Search by name or email..."
           aria-label="Search users by name or email"
           className="h-8 pr-9 pl-8"
@@ -52,7 +194,7 @@ export function UsersFilters() {
         {searchQuery ? (
           <button
             type="button"
-            onClick={() => setSearchQuery("")}
+            onClick={handleClearSearch}
             aria-label="Clear search"
             className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
@@ -65,7 +207,7 @@ export function UsersFilters() {
         <Select
           items={ROLE_FILTER_OPTIONS}
           value={roleFilter}
-          onValueChange={(value) => setRoleFilter(value ?? DEFAULT_ROLE)}
+          onValueChange={handleRoleChange}
         >
           <SelectTrigger
             className="w-full sm:w-[136px]"
@@ -85,7 +227,7 @@ export function UsersFilters() {
         <Select
           items={STATUS_FILTER_OPTIONS}
           value={statusFilter}
-          onValueChange={(value) => setStatusFilter(value ?? DEFAULT_STATUS)}
+          onValueChange={handleStatusChange}
         >
           <SelectTrigger
             className="w-full sm:w-[148px]"
