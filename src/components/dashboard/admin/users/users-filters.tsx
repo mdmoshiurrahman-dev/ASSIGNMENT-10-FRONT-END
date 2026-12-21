@@ -14,31 +14,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { ROLE_FILTER_OPTIONS, STATUS_FILTER_OPTIONS } from "./user-utils";
+import {
+  DEFAULT_ROLE_FILTER,
+  DEFAULT_STATUS_FILTER,
+  parseRoleFilter,
+  parseStatusFilter,
+  ROLE_FILTER_OPTIONS,
+  STATUS_FILTER_OPTIONS,
+} from "./user-utils";
 
-const DEFAULT_ROLE = "all";
-const DEFAULT_STATUS = "all";
 const SEARCH_DEBOUNCE_MS = 350;
-
-function parseRole(value: string | null): string {
-  if (!value) {
-    return DEFAULT_ROLE;
-  }
-
-  return ROLE_FILTER_OPTIONS.some((option) => option.value === value)
-    ? value
-    : DEFAULT_ROLE;
-}
-
-function parseStatus(value: string | null): string {
-  if (!value) {
-    return DEFAULT_STATUS;
-  }
-
-  return STATUS_FILTER_OPTIONS.some((option) => option.value === value)
-    ? value
-    : DEFAULT_STATUS;
-}
 
 type FilterUpdates = {
   search?: string;
@@ -52,8 +37,8 @@ export function UsersFilters() {
   const searchParams = useSearchParams();
 
   const searchParam = searchParams.get("search") ?? "";
-  const roleParam = parseRole(searchParams.get("role"));
-  const statusParam = parseStatus(searchParams.get("status"));
+  const roleParam = parseRoleFilter(searchParams.get("role"));
+  const statusParam = parseStatusFilter(searchParams.get("status"));
 
   const [searchQuery, setSearchQuery] = useState(searchParam);
   const [roleFilter, setRoleFilter] = useState(roleParam);
@@ -103,7 +88,7 @@ export function UsersFilters() {
       }
 
       if (updates.role !== undefined) {
-        if (updates.role === DEFAULT_ROLE) {
+        if (updates.role === DEFAULT_ROLE_FILTER) {
           params.delete("role");
         } else {
           params.set("role", updates.role);
@@ -111,7 +96,7 @@ export function UsersFilters() {
       }
 
       if (updates.status !== undefined) {
-        if (updates.status === DEFAULT_STATUS) {
+        if (updates.status === DEFAULT_STATUS_FILTER) {
           params.delete("status");
         } else {
           params.set("status", updates.status);
@@ -142,8 +127,8 @@ export function UsersFilters() {
 
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
-    roleFilter !== DEFAULT_ROLE ||
-    statusFilter !== DEFAULT_STATUS;
+    roleFilter !== DEFAULT_ROLE_FILTER ||
+    statusFilter !== DEFAULT_STATUS_FILTER;
 
   function handleSearchChange(value: string) {
     setSearchQuery(value);
@@ -155,25 +140,25 @@ export function UsersFilters() {
   }
 
   function handleRoleChange(value: string | null) {
-    const nextRole = parseRole(value);
+    const nextRole = parseRoleFilter(value);
     setRoleFilter(nextRole);
     updateQueryParams({ role: nextRole });
   }
 
   function handleStatusChange(value: string | null) {
-    const nextStatus = parseStatus(value);
+    const nextStatus = parseStatusFilter(value);
     setStatusFilter(nextStatus);
     updateQueryParams({ status: nextStatus });
   }
 
   function handleClearFilters() {
     setSearchQuery("");
-    setRoleFilter(DEFAULT_ROLE);
-    setStatusFilter(DEFAULT_STATUS);
+    setRoleFilter(DEFAULT_ROLE_FILTER);
+    setStatusFilter(DEFAULT_STATUS_FILTER);
     updateQueryParams({
       search: "",
-      role: DEFAULT_ROLE,
-      status: DEFAULT_STATUS,
+      role: DEFAULT_ROLE_FILTER,
+      status: DEFAULT_STATUS_FILTER,
     });
   }
 

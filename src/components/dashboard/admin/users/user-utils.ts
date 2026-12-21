@@ -16,15 +16,48 @@ export const USER_STATUS_OPTIONS: Option<AdminUser["status"]>[] = [
   { value: "blocked", label: "Blocked" },
 ];
 
+export const DEFAULT_ROLE_FILTER = "all";
+export const DEFAULT_STATUS_FILTER = "all";
+export const DEFAULT_PAGE = 1;
+
+export function parsePage(value: string | null | undefined): number {
+  const page = Number.parseInt(value ?? "", 10);
+
+  return Number.isFinite(page) && page > 0 ? page : DEFAULT_PAGE;
+}
+
 export const ROLE_FILTER_OPTIONS: Option<string>[] = [
-  { value: "all", label: "All roles" },
+  { value: DEFAULT_ROLE_FILTER, label: "All roles" },
   ...USER_ROLE_OPTIONS,
 ];
 
 export const STATUS_FILTER_OPTIONS: Option<string>[] = [
-  { value: "all", label: "All statuses" },
+  { value: DEFAULT_STATUS_FILTER, label: "All statuses" },
   ...USER_STATUS_OPTIONS,
 ];
+
+export function parseRoleFilter(
+  value: string | null | undefined,
+): string {
+  if (!value || !ROLE_FILTER_OPTIONS.some((option) => option.value === value)) {
+    return DEFAULT_ROLE_FILTER;
+  }
+
+  return value;
+}
+
+export function parseStatusFilter(
+  value: string | null | undefined,
+): string {
+  if (
+    !value ||
+    !STATUS_FILTER_OPTIONS.some((option) => option.value === value)
+  ) {
+    return DEFAULT_STATUS_FILTER;
+  }
+
+  return value;
+}
 
 export const USER_TABLE_COLUMNS = [
   { label: "User", className: "px-4" },
