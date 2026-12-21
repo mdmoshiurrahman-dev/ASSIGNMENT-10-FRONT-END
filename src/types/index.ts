@@ -50,7 +50,10 @@ export interface SellerApplication {
   userId: string;
   storeName: string;
   storeDescription: string;
-  portfolioOrWebsite: string | null;
+  contactEmail: string;
+  plannedProducts: string;
+  socialLinks: string[];
+  termsAccepted: boolean;
   status: SellerApplicationStatus;
   rejectionReason: string | null;
   reviewedAt: string | null;

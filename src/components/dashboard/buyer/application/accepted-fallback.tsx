@@ -43,17 +43,33 @@ export function AcceptedFallback({ application }: AcceptedFallbackProps) {
             <dd className="text-sm font-medium">{application.storeName}</dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="text-xs text-muted-foreground">
-              Portfolio or Website
-            </dt>
+            <dt className="text-xs text-muted-foreground">Contact Email</dt>
             <dd className="text-sm font-medium break-all">
-              {application.portfolioOrWebsite || "Not provided"}
+              {application.contactEmail || "Not provided"}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs text-muted-foreground">Social Links</dt>
+            <dd className="flex flex-col gap-0.5 text-sm font-medium break-all">
+              {application.socialLinks.length > 0
+                ? application.socialLinks.map((link) => (
+                    <span key={link}>{link}</span>
+                  ))
+                : "Not provided"}
             </dd>
           </div>
           <div className="flex flex-col gap-1 sm:col-span-2">
             <dt className="text-xs text-muted-foreground">Store Description</dt>
             <dd className="text-sm whitespace-pre-line">
               {application.storeDescription}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">
+              What You Plan to Sell
+            </dt>
+            <dd className="text-sm whitespace-pre-line">
+              {application.plannedProducts || "Not provided"}
             </dd>
           </div>
           <div className="flex flex-col gap-1">

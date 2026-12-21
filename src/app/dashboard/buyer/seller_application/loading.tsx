@@ -39,6 +39,13 @@ export default function SellerApplicationSkeleton() {
               <FieldSkeleton />
               <FieldSkeleton tall />
               <FieldSkeleton />
+              <FieldSkeleton tall />
+              <FieldSkeleton />
+              <FieldSkeleton />
+              <div className="flex items-center gap-2">
+                <Skeleton className="size-4 rounded-[4px]" />
+                <Skeleton className="h-3.5 w-56" />
+              </div>
               <Skeleton className="h-10 w-full rounded-lg" />
             </div>
           </div>
