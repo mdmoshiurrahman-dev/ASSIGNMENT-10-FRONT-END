@@ -124,7 +124,7 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
         },
         {
           title: "Add Product",
-          href: "/dashboard/seller/products/add",
+          href: "/dashboard/seller/create",
           icon: PlusCircle,
         },
       ],
