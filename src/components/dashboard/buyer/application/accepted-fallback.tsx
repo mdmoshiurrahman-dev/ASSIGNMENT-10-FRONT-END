@@ -17,7 +17,7 @@ type AcceptedFallbackProps = {
   application: SellerApplication;
 };
 
-export function AcceptedFallback({ application }: AcceptedFallbackProps) {
+export function UserDemotionFallback({ application }: AcceptedFallbackProps) {
   return (
     <Card>
       <CardHeader>

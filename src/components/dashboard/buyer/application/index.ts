@@ -1,4 +1,4 @@
-export { AcceptedFallback } from "./accepted-fallback";
+export { UserDemotionFallback as AcceptedFallback } from "./accepted-fallback";
 export { NewApplication } from "./new-application";
 export { PendingApplication } from "./pending-application";
 export { RejectedApplication } from "./rejected-application";

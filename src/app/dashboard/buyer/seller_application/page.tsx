@@ -1,12 +1,12 @@
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
-  AcceptedFallback,
   NewApplication,
   PendingApplication,
   RejectedApplication,
   SellerApplicationError,
   SellerApplicationHistory,
 } from "@/components/dashboard/buyer/application";
+import { UserDemotionFallback } from "@/components/dashboard/buyer/application/accepted-fallback";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 import { getSessionFormServer } from "@/lib/getSessionFormServer";
@@ -69,7 +69,7 @@ export default async function SellerApplicationPage() {
   } else if (application.status === "rejected") {
     content = <RejectedApplication application={application} />;
   } else {
-    content = <AcceptedFallback application={application} />;
+    content = <UserDemotionFallback application={application} />;
   }
 
   return (
