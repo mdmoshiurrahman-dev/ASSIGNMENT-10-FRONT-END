@@ -5,8 +5,8 @@ import {
   RejectedApplication,
   SellerApplicationError,
   SellerApplicationHistory,
+  UserDemotionFallback,
 } from "@/components/dashboard/buyer/application";
-import { UserDemotionFallback } from "@/components/dashboard/buyer/application/accepted-fallback";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 import { getSessionFormServer } from "@/lib/getSessionFormServer";
@@ -47,7 +47,7 @@ async function getSellerApplication(userId: string): Promise<ApplicationResult> 
 export default async function SellerApplicationPage() {
   const session = await getSessionFormServer();
   const userId = session?.user.id;
-
+  const role = session?.user.role;
 
   const result = await getSellerApplication(userId as string);
 
@@ -60,15 +60,19 @@ export default async function SellerApplicationPage() {
   }
 
   const { application } = result;
+  const hasApplication = application !== null;
+  const isRejected = application?.status === "rejected";
+  const showDemotionFallback =
+    role === "buyer" && hasApplication && !isRejected;
 
-  let content;
+  let content = <SellerApplicationError />;
   if (!application) {
     content = <NewApplication />;
-  } else if (application.status === "pending") {
-    content = <PendingApplication application={application} />;
   } else if (application.status === "rejected") {
     content = <RejectedApplication application={application} />;
-  } else {
+  } else if (application.status === "pending") {
+    content = <PendingApplication application={application} />;
+  } else if (showDemotionFallback) {
     content = <UserDemotionFallback application={application} />;
   }
 
