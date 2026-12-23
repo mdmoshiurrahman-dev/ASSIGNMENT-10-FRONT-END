@@ -4,17 +4,16 @@ import { PRODUCT_CATEGORIES } from "./const_data/product-categories";
 import {
   formatFileSize,
   MAX_DIGITAL_FILE_BYTES,
-  MAX_PREVIEW_IMAGES,
-  MAX_PREVIEW_IMAGE_BYTES,
   MAX_TAGS,
-  MAX_THUMBNAIL_BYTES,
   MIN_TAGS,
 } from "./const_data/product-limits";
 import { PRODUCT_TAGS } from "./const_data/product-tags";
 
+// File type checks used by the image and digital file pickers.
+
 const BLOCKED_MIME_PREFIXES = ["image/", "video/", "audio/"];
 
-const BLOCKED_EXTENSIONS = [
+export const BLOCKED_EXTENSIONS = [
   // image
   ".jpg",
   ".jpeg",
@@ -62,10 +61,6 @@ const IMAGE_EXTENSIONS = [
   ".svg",
   ".avif",
 ];
-
-function isFileValue(value: unknown): value is File {
-  return typeof File !== "undefined" && value instanceof File;
-}
 
 function getExtension(name: string): string {
   const index = name.lastIndexOf(".");
@@ -134,56 +129,6 @@ function isNonNegativePrice(value: string): boolean {
   return /^\d+(\.\d+)?$/.test(value) && Number(value) >= 0;
 }
 
-const thumbnailSchema = z
-  .custom<File | null>(
-    (value) => value === null || isFileValue(value),
-    "Choose a thumbnail image.",
-  )
-  .superRefine((file, ctx) => {
-    if (!file) {
-      ctx.addIssue({ code: "custom", message: "Choose a thumbnail image." });
-      return;
-    }
-
-    const error = getImageFileError(file, MAX_THUMBNAIL_BYTES);
-
-    if (error) {
-      ctx.addIssue({ code: "custom", message: error });
-    }
-  });
-
-const previewImagesSchema = z
-  .array(z.custom<File>((value) => isFileValue(value), "Choose image files."))
-  .min(1, "Add at least 1 preview image.")
-  .max(MAX_PREVIEW_IMAGES, `Add up to ${MAX_PREVIEW_IMAGES} preview images.`)
-  .superRefine((files, ctx) => {
-    files.forEach((file, index) => {
-      const error = getImageFileError(file, MAX_PREVIEW_IMAGE_BYTES);
-
-      if (error) {
-        ctx.addIssue({ code: "custom", path: [index], message: error });
-      }
-    });
-  });
-
-const digitalFileSchema = z
-  .custom<File | null>(
-    (value) => value === null || isFileValue(value),
-    "Choose a digital file.",
-  )
-  .superRefine((file, ctx) => {
-    if (!file) {
-      ctx.addIssue({ code: "custom", message: "Choose a digital file." });
-      return;
-    }
-
-    const error = getDigitalFileError(file);
-
-    if (error) {
-      ctx.addIssue({ code: "custom", message: error });
-    }
-  });
-
 export const productSchema = z
   .object({
     title: z
@@ -208,8 +153,6 @@ export const productSchema = z
       .trim()
       .min(20, "Full description must be at least 20 characters.")
       .max(5000, "Full description must be 5000 characters or less."),
-    thumbnail: thumbnailSchema,
-    previewImages: previewImagesSchema,
     regularPrice: z
       .string()
       .trim()
@@ -234,7 +177,6 @@ export const productSchema = z
         (tags) => tags.every((tag) => PRODUCT_TAGS.includes(tag)),
         "Choose tags from the list.",
       ),
-    digitalFile: digitalFileSchema,
   })
   .superRefine((values, ctx) => {
     if (values.discountPrice === "") {

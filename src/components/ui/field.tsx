@@ -177,13 +177,19 @@ function FieldError({
   className,
   children,
   errors,
+  error,
   ...props
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>
+  error?: string
 }) {
   const content = useMemo(() => {
     if (children) {
       return children
+    }
+
+    if (error) {
+      return error
     }
 
     if (!errors?.length) {
@@ -206,7 +212,7 @@ function FieldError({
         )}
       </ul>
     )
-  }, [children, errors])
+  }, [children, errors, error])
 
   if (!content) {
     return null

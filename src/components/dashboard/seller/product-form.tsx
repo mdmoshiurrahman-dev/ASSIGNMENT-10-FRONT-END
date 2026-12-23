@@ -1,5 +1,17 @@
 "use client";
-
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@/components/ui/progress";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
@@ -29,7 +41,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/toast";
 
 import { PRODUCT_CATEGORIES } from "./const_data/product-categories";
 import {
@@ -42,8 +53,15 @@ import {
 } from "./const_data/product-limits";
 import { FileField } from "./file-field";
 import { ImagePreviewField } from "./image-preview-field";
-import { productSchema, type ProductFormValues } from "./product-schema";
+import {
+  getDigitalFileError,
+  getImageFileError,
+  productSchema,
+  type ProductFormValues,
+} from "./product-schema";
 import { TagSelector } from "./tag-selector";
+import { uploadImageToImgBB } from "@/lib/imgbb";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 
 export type ProductFormMode = "create" | "update";
 
@@ -55,7 +73,8 @@ const CATEGORY_OPTIONS = PRODUCT_CATEGORIES.map((category) => ({
 const MAX_SHORT_DESCRIPTION = 200;
 const MAX_FULL_DESCRIPTION = 5000;
 
-type RejectField = "thumbnail" | "previewImages" | "digitalFile";
+type FileFieldName = "thumbnail" | "previewImages" | "digitalFile";
+type FileErrors = Partial<Record<FileFieldName, string>>;
 
 function getDefaultValues(): ProductFormValues {
   return {
@@ -63,12 +82,9 @@ function getDefaultValues(): ProductFormValues {
     category: "",
     shortDescription: "",
     fullDescription: "",
-    thumbnail: null,
-    previewImages: [],
     regularPrice: "",
     discountPrice: "",
     tags: [],
-    digitalFile: null,
   };
 }
 
@@ -78,17 +94,19 @@ type ProductFormProps = {
 
 export function ProductForm({ mode = "create" }: ProductFormProps) {
   const isUpdate = mode === "update";
-  const [rejectErrors, setRejectErrors] = useState<
-    Partial<Record<RejectField, string>>
-  >({});
 
+  // File fields live in state. They are checked without zod on submit.
+  const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [previewImages, setPreviewImages] = useState<File[]>([]);
+  const [digitalFile, setDigitalFile] = useState<File | null>(null);
+  const [fileErrors, setFileErrors] = useState<FileErrors>({});
+  const [openProgressDialog, setOpenProgressDialog] = useState(false);
   const {
     register,
     handleSubmit,
     control,
     watch,
     reset,
-    getValues,
     setValue,
     formState: { errors },
   } = useForm<ProductFormValues>({
@@ -96,14 +114,12 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
     defaultValues: getDefaultValues(),
   });
 
-  const thumbnail = watch("thumbnail");
-  const previewImages = watch("previewImages");
+  const shortDescription = watch("shortDescription");
   const fullDescription = watch("fullDescription");
   const tags = watch("tags");
-  const digitalFile = watch("digitalFile");
 
-  function clearRejectError(field: RejectField) {
-    setRejectErrors((previous) => {
+  function clearFileError(field: FileFieldName) {
+    setFileErrors((previous) => {
       if (!(field in previous)) {
         return previous;
       }
@@ -113,34 +129,29 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
       return next;
     });
   }
-
-  function rejectField(field: RejectField, message: string) {
-    setRejectErrors((previous) => ({ ...previous, [field]: message }));
+  function setFileError(field: FileFieldName, message: string) {
+    setFileErrors((previous) => ({ ...previous, [field]: message }));
   }
 
   function handleThumbnailAdd(file: File) {
-    clearRejectError("thumbnail");
-    setValue("thumbnail", file, { shouldDirty: true });
+    clearFileError("thumbnail");
+    setThumbnail(file);
   }
 
   function handleThumbnailRemove() {
-    clearRejectError("thumbnail");
-    setValue("thumbnail", null, { shouldDirty: true });
+    clearFileError("thumbnail");
+    setThumbnail(null);
   }
 
   function handlePreviewAdd(file: File) {
-    clearRejectError("previewImages");
-    setValue("previewImages", [...getValues("previewImages"), file], {
-      shouldDirty: true,
-    });
+    clearFileError("previewImages");
+    setPreviewImages((previous) => [...previous, file]);
   }
 
   function handlePreviewRemove(index: number) {
-    clearRejectError("previewImages");
-    setValue(
-      "previewImages",
-      getValues("previewImages").filter((_, itemIndex) => itemIndex !== index),
-      { shouldDirty: true },
+    clearFileError("previewImages");
+    setPreviewImages((previous) =>
+      previous.filter((_, itemIndex) => itemIndex !== index),
     );
   }
 
@@ -149,33 +160,101 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
   }
 
   function handleDigitalFileAdd(file: File) {
-    clearRejectError("digitalFile");
-    setValue("digitalFile", file, { shouldDirty: true });
+    clearFileError("digitalFile");
+    setDigitalFile(file);
   }
 
   function handleDigitalFileRemove() {
-    clearRejectError("digitalFile");
-    setValue("digitalFile", null, { shouldDirty: true });
+    clearFileError("digitalFile");
+    setDigitalFile(null);
   }
 
   function handleReset() {
     reset(getDefaultValues());
-    setRejectErrors({});
+    setThumbnail(null);
+    setPreviewImages([]);
+    setDigitalFile(null);
+    setFileErrors({});
   }
 
-  function handleValidSubmit(values: ProductFormValues) {
-    // No API call yet. Save and upload come in a later step.
-    console.log(isUpdate ? "Update product (not saved)" : "Create product (not saved)", {
+  function validateFiles(): FileErrors {
+    const nextErrors: FileErrors = {};
+
+    if (!thumbnail) {
+      nextErrors.thumbnail = "Choose a thumbnail image.";
+    } else {
+      const error = getImageFileError(thumbnail, MAX_THUMBNAIL_BYTES);
+      if (error) {
+        nextErrors.thumbnail = error;
+      }
+    }
+
+    if (previewImages.length === 0) {
+      nextErrors.previewImages = "Add at least 1 preview image.";
+    } else {
+      for (const file of previewImages) {
+        const error = getImageFileError(file, MAX_PREVIEW_IMAGE_BYTES);
+        if (error) {
+          nextErrors.previewImages = error;
+          break;
+        }
+      }
+    }
+
+    if (!digitalFile) {
+      nextErrors.digitalFile = "Choose a digital file.";
+    } else {
+      const error = getDigitalFileError(digitalFile);
+      if (error) {
+        nextErrors.digitalFile = error;
+      }
+    }
+
+    return nextErrors;
+  }
+
+  const totalFiles = previewImages.length + 2;
+  let completedFiles = 0;
+  const percentComplete = Math.round((completedFiles / totalFiles) * 100);
+  if (percentComplete === 100) {
+    setOpenProgressDialog(false);
+  }
+  async function handleValidSubmit(values: ProductFormValues) {
+    const nextErrors = validateFiles();
+    completedFiles = 0;
+    if (Object.keys(nextErrors).length > 0) {
+      setFileErrors(nextErrors);
+      return;
+    }
+    setOpenProgressDialog(true);
+    const previewImageUrls = await Promise.all(
+      previewImages.map(async (file) => {
+        completedFiles += 1;
+        return uploadImageToImgBB(file);
+      }),
+    );
+    if (previewImageUrls.length === previewImages.length) {
+    }
+    const thumbnailUrl = await uploadImageToImgBB(thumbnail as File);
+    if (thumbnailUrl) {
+      completedFiles += 1;
+    }
+
+    const digitalFileUrl = await uploadToCloudinary(digitalFile as File);
+    if (digitalFileUrl) {
+      completedFiles += 1;
+    }
+
+    const productData = {
       ...values,
       regularPrice: Number(values.regularPrice),
-      discountPrice:
-        values.discountPrice === "" ? null : Number(values.discountPrice),
-    });
-
-    toast.add({
-      type: "success",
-      description: "The form is valid. Saving is not connected yet.",
-    });
+      discountPrice: values.discountPrice ? Number(values.discountPrice) : 0,
+      thumbnailUrl,
+      previewImageUrls,
+      digitalFileUrl,
+    };
+    console.log("Product data to submit:", productData);
+    setOpenProgressDialog(false);
   }
 
   return (
@@ -254,7 +333,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
                   Short Description *
                 </FieldLabel>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {watch("shortDescription").length} / {MAX_SHORT_DESCRIPTION}
+                  {shortDescription.length} / {MAX_SHORT_DESCRIPTION}
                 </span>
               </div>
               <Textarea
@@ -299,7 +378,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <Field data-invalid={!!errors.thumbnail}>
+            <Field data-invalid={!!fileErrors.thumbnail}>
               <FieldLabel htmlFor="thumbnail">Thumbnail *</FieldLabel>
               <FieldDescription>
                 1 image, {formatFileSize(MAX_THUMBNAIL_BYTES)} or less. This
@@ -310,15 +389,14 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
                 files={thumbnail ? [thumbnail] : []}
                 maxFiles={1}
                 maxBytes={MAX_THUMBNAIL_BYTES}
-                rejectionError={rejectErrors.thumbnail}
+                rejectionError={fileErrors.thumbnail}
                 onAdd={handleThumbnailAdd}
                 onRemove={handleThumbnailRemove}
-                onReject={(message) => rejectField("thumbnail", message)}
+                onReject={(message) => setFileError("thumbnail", message)}
               />
-              <FieldError errors={[errors.thumbnail]} />
             </Field>
 
-            <Field data-invalid={!!errors.previewImages}>
+            <Field data-invalid={!!fileErrors.previewImages}>
               <div className="flex items-center justify-between gap-3">
                 <FieldLabel htmlFor="previewImages">
                   Preview Images *
@@ -337,15 +415,10 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
                 files={previewImages}
                 maxFiles={MAX_PREVIEW_IMAGES}
                 maxBytes={MAX_PREVIEW_IMAGE_BYTES}
-                rejectionError={rejectErrors.previewImages}
+                rejectionError={fileErrors.previewImages}
                 onAdd={handlePreviewAdd}
                 onRemove={handlePreviewRemove}
-                onReject={(message) => rejectField("previewImages", message)}
-              />
-              <FieldError
-                errors={[
-                  errors.previewImages as { message?: string } | undefined,
-                ]}
+                onReject={(message) => setFileError("previewImages", message)}
               />
             </Field>
           </FieldGroup>
@@ -426,7 +499,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <Field data-invalid={!!errors.digitalFile}>
+            <Field data-invalid={!!fileErrors.digitalFile}>
               <FieldLabel htmlFor="digitalFile">Digital File *</FieldLabel>
               <FieldDescription>
                 Any type except image, video, and audio. Max{" "}
@@ -436,26 +509,35 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
               <FileField
                 id="digitalFile"
                 file={digitalFile}
-                rejectionError={rejectErrors.digitalFile}
+                rejectionError={fileErrors.digitalFile}
                 onAdd={handleDigitalFileAdd}
                 onRemove={handleDigitalFileRemove}
-                onReject={(message) => rejectField("digitalFile", message)}
-              />
-              <FieldError
-                errors={[
-                  errors.digitalFile as { message?: string } | undefined,
-                ]}
+                onReject={(message) => setFileError("digitalFile", message)}
               />
             </Field>
           </FieldGroup>
         </CardContent>
       </Card>
-
+      <AlertDialog
+        open={openProgressDialog}
+        onOpenChange={setOpenProgressDialog}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Please wait until the upload is complete
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              <Progress value={percentComplete} className="w-full max-w-sm">
+                <ProgressLabel>Upload progress</ProgressLabel>
+                <ProgressValue />
+              </Progress>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">
-          Saving is not ready yet. The save button is off for now.
-        </p>
-
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button
             type="button"
@@ -467,7 +549,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
             Reset form
           </Button>
 
-          <Button type="submit" className="h-10 flex-1" disabled>
+          <Button type="submit" className="h-10 flex-1">
             {isUpdate ? "Update product" : "Save product"}
           </Button>
         </div>

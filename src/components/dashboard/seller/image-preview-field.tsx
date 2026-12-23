@@ -1,12 +1,11 @@
 "use client";
 
 import { ImagePlus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 
-import { formatFileSize } from "./const_data/product-limits";
 import { getImageFileError } from "./product-schema";
 
 type ImagePreviewFieldProps = {
@@ -96,14 +95,6 @@ export function ImagePreviewField({
           </Button>
         )}
       </div>
-
-      {files.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          {files.length} of {maxFiles}. Each image must be{" "}
-          {formatFileSize(maxBytes)} or less. Preview only. Upload comes later.
-        </p>
-      )}
-
       <FieldError
         errors={rejectionError ? [{ message: rejectionError }] : undefined}
       />
@@ -124,15 +115,7 @@ function ImagePreviewItem({
   disabled,
   onRemove,
 }: ImagePreviewItemProps) {
-  // The item is keyed by the file, so a new file mounts a new URL.
-  const [url] = useState(() => URL.createObjectURL(file));
-
-  useEffect(() => {
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [url]);
-
+  const url = URL.createObjectURL(file);
   return (
     <div className="relative size-28 overflow-hidden rounded-xl border bg-muted sm:size-32">
       {/* eslint-disable-next-line @next/next/no-img-element */}
