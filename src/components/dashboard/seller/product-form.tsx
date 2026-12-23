@@ -1,17 +1,4 @@
 "use client";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
-  Progress,
-  ProgressLabel,
-  ProgressValue,
-} from "@/components/ui/progress";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
@@ -62,6 +49,11 @@ import {
 import { TagSelector } from "./tag-selector";
 import { uploadImageToImgBB } from "@/lib/imgbb";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import { ENVIRONMENTVARIABLES } from "@/app/env";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 
 export type ProductFormMode = "create" | "update";
 
@@ -100,7 +92,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
   const [previewImages, setPreviewImages] = useState<File[]>([]);
   const [digitalFile, setDigitalFile] = useState<File | null>(null);
   const [fileErrors, setFileErrors] = useState<FileErrors>({});
-  const [openProgressDialog, setOpenProgressDialog] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     register,
     handleSubmit,
@@ -213,50 +205,76 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
     return nextErrors;
   }
 
-  const totalFiles = previewImages.length + 2;
-  let completedFiles = 0;
-  const percentComplete = Math.round((completedFiles / totalFiles) * 100);
-  if (percentComplete === 100) {
-    setOpenProgressDialog(false);
-  }
   async function handleValidSubmit(values: ProductFormValues) {
     const nextErrors = validateFiles();
-    completedFiles = 0;
     if (Object.keys(nextErrors).length > 0) {
       setFileErrors(nextErrors);
       return;
     }
-    setOpenProgressDialog(true);
-    const previewImageUrls = await Promise.all(
-      previewImages.map(async (file) => {
-        completedFiles += 1;
-        return uploadImageToImgBB(file);
-      }),
-    );
-    if (previewImageUrls.length === previewImages.length) {
-    }
-    const thumbnailUrl = await uploadImageToImgBB(thumbnail as File);
-    if (thumbnailUrl) {
-      completedFiles += 1;
-    }
+    setLoading(true);
+    try {
+      const previewImageUrls = await Promise.all(
+        previewImages.map(async (file) => {
+          return uploadImageToImgBB(file);
+        }),
+      );
+      const thumbnailUrl = await uploadImageToImgBB(thumbnail as File);
 
-    const digitalFileUrl = await uploadToCloudinary(digitalFile as File);
-    if (digitalFileUrl) {
-      completedFiles += 1;
-    }
+      const digitalFileUrl = await uploadToCloudinary(digitalFile as File);
+      const productData = {
+        ...values,
+        regularPrice: Number(values.regularPrice),
+        discountPrice: values.discountPrice
+          ? Number(values.discountPrice)
+          : undefined,
+        thumbnailUrl,
+        previewImageUrls,
+        digitalFileUrl,
+      };
+      const token = await getJwtTokenInClient();
+      if (!token) {
+        toast.add({
+          type: "error",
+          description: "Your session has expired. Please sign in again.",
+        });
+        return;
+      }
 
-    const productData = {
-      ...values,
-      regularPrice: Number(values.regularPrice),
-      discountPrice: values.discountPrice ? Number(values.discountPrice) : 0,
-      thumbnailUrl,
-      previewImageUrls,
-      digitalFileUrl,
-    };
-    console.log("Product data to submit:", productData);
-    setOpenProgressDialog(false);
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/products`,
+        token,
+        "POST",
+        productData,
+      );
+      const data = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
+      if (!res.ok || !data?.success) {
+        toast.add({
+          type: "error",
+          description: data?.message || "Failed to save the product.",
+        });
+        return;
+      }
+
+      toast.add({
+        type: "success",
+        title: "Your Product will review",
+        description: "Please wait a little time, your product will review soon",
+      });
+      handleReset();
+    } catch (error) {
+      console.error("Failed to save product:", error);
+      toast.add({
+        type: "error",
+        title: 'Something is went wrong',
+        description: "Please try again, if needed please contract us",
+      });
+    } finally {
+      setLoading(false);
+    }
   }
-
   return (
     <form
       noValidate
@@ -518,25 +536,6 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
           </FieldGroup>
         </CardContent>
       </Card>
-      <AlertDialog
-        open={openProgressDialog}
-        onOpenChange={setOpenProgressDialog}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Please wait until the upload is complete
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              <Progress value={percentComplete} className="w-full max-w-sm">
-                <ProgressLabel>Upload progress</ProgressLabel>
-                <ProgressValue />
-              </Progress>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter></AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
       <div className="flex flex-col gap-2">
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button
@@ -549,8 +548,14 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
             Reset form
           </Button>
 
-          <Button type="submit" className="h-10 flex-1">
-            {isUpdate ? "Update product" : "Save product"}
+          <Button type="submit" className="h-10 flex-1" disabled={loading}>
+            {loading ? (
+              <Spinner />
+            ) : isUpdate ? (
+              "Update product"
+            ) : (
+              "Save product"
+            )}
           </Button>
         </div>
       </div>

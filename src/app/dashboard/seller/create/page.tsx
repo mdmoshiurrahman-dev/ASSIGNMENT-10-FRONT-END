@@ -1,4 +1,4 @@
-import { ProductForm } from "@/components/dashboard/seller";
+import {  ProductForm } from "@/components/dashboard/seller";
 
 export default function SellerCreateProductPage() {
   return (

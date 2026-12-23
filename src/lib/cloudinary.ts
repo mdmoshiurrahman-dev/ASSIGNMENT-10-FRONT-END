@@ -8,7 +8,6 @@ export const uploadToCloudinary = async (
   resourceType: string;
   originalFilename: string;
   size: number;
-  format: string;
 }> => {
   const formData = new FormData();
   formData.append("file", file);
@@ -31,6 +30,5 @@ export const uploadToCloudinary = async (
     resourceType: result.resource_type,
     originalFilename: result.original_filename,
     size: result.bytes,
-    format: result.format,
   };
 };
