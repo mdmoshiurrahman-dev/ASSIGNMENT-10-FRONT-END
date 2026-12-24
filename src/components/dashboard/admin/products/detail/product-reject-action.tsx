@@ -20,7 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 
-import { simulateProductAction } from "./product-action-mock";
+import { updateProductStatus } from "./product-status-api";
 import { PRODUCT_REJECTION_REASON_MAX_LENGTH } from "./product-detail-utils";
 
 type ProductRejectActionProps = {
@@ -80,14 +80,19 @@ export function ProductRejectAction({
     setActionError(null);
 
     try {
-      const result = await simulateProductAction(
+      const result = await updateProductStatus(
         productId,
-        "reject",
+        "rejected",
         trimmedReason,
       );
 
       if (!result.success) {
-        setActionError("Failed to reject product.");
+        setActionError(result.message);
+        toast.add({
+          type: "error",
+          title: "Product not rejected",
+          description: result.message,
+        });
         return;
       }
 
@@ -101,7 +106,13 @@ export function ProductRejectAction({
       router.refresh();
     } catch (error) {
       console.error("Failed to reject product:", error);
-      setActionError("Failed to reject product. Please try again.");
+      const message = "Failed to reject product. Please try again.";
+      setActionError(message);
+      toast.add({
+        type: "error",
+        title: "Product not rejected",
+        description: message,
+      });
     } finally {
       setIsSubmitting(false);
     }

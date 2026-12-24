@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
-import { simulateProductAction } from "./product-action-mock";
+import { updateProductStatus } from "./product-status-api";
 
 type ProductApproveActionProps = {
   productId: string;
@@ -61,10 +61,15 @@ export function ProductApproveAction({
     setActionError(null);
 
     try {
-      const result = await simulateProductAction(productId, "approve");
+      const result = await updateProductStatus(productId, "approved");
 
       if (!result.success) {
-        setActionError("Failed to approve product.");
+        setActionError(result.message);
+        toast.add({
+          type: "error",
+          title: "Product not approved",
+          description: result.message,
+        });
         return;
       }
 
@@ -77,7 +82,13 @@ export function ProductApproveAction({
       router.refresh();
     } catch (error) {
       console.error("Failed to approve product:", error);
-      setActionError("Failed to approve product. Please try again.");
+      const message = "Failed to approve product. Please try again.";
+      setActionError(message);
+      toast.add({
+        type: "error",
+        title: "Product not approved",
+        description: message,
+      });
     } finally {
       setIsSubmitting(false);
     }

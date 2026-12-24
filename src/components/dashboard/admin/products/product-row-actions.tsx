@@ -1,12 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ClipboardCheck,
-  Eye,
-  MoreHorizontalIcon,
-  Trash2,
-} from "lucide-react";
+import { ClipboardCheck, Eye, MoreHorizontalIcon, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -51,26 +46,32 @@ export function ProductRowActions({ product }: ProductRowActionsProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-40">
-        {product.status === "pending" ? (
+        {product.status === "pending" && (
           <DropdownMenuItem render={<Link href={productHref} />}>
             <ClipboardCheck aria-hidden="true" />
             Review
           </DropdownMenuItem>
-        ) : null}
+        )}
 
-        {product.status === "approved" ? (
-          <DropdownMenuItem variant="destructive" onClick={handleDelete}>
-            <Trash2 aria-hidden="true" />
-            Delete
-          </DropdownMenuItem>
-        ) : null}
+        {product.status === 'approved' && (
+          <>
+            <DropdownMenuItem render={<Link href={productHref} />}>
+              <ClipboardCheck aria-hidden="true" />
+              Review
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+              <Trash2 aria-hidden="true" />
+              Delete
+            </DropdownMenuItem>
+          </>
+        )}
 
-        {product.status === "rejected" ? (
+        {product.status === "rejected" && (
           <DropdownMenuItem render={<Link href={productHref} />}>
             <Eye aria-hidden="true" />
             View
           </DropdownMenuItem>
-        ) : null}
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

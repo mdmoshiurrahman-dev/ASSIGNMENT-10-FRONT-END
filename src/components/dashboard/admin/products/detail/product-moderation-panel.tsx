@@ -6,6 +6,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { formatDateTime } from "@/lib/format-date";
+
 import { ProductStatusBadge } from "../product-status-badge";
 import type { AdminProductDetail } from "../types";
 import { ProductApproveAction } from "./product-approve-action";
@@ -22,9 +24,11 @@ export function ProductModerationPanel({
   className,
 }: ProductModerationPanelProps) {
   const { status } = product;
+  const isDeleted = product.deletedAt !== null;
 
-  const description =
-    status === "pending"
+  const description = isDeleted
+    ? "This product was deleted."
+    : status === "pending"
       ? "Review this product and approve or reject it."
       : status === "rejected"
         ? "This product was rejected. You can still approve it after review."
@@ -73,6 +77,29 @@ export function ProductModerationPanel({
             />
             <p className="text-xs text-muted-foreground">
               Approving publishes this product to the marketplace.
+            </p>
+          </div>
+        ) : isDeleted ? (
+          <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 px-3 py-2.5">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Deletion label
+              </p>
+              <p className="mt-0.5 text-sm text-foreground">
+                {product.deletionLabel ?? "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Deleted at
+              </p>
+              <p className="mt-0.5 text-sm text-foreground">
+                {product.deletedAt ? formatDateTime(product.deletedAt) : "—"}
+              </p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              This product is hidden from the marketplace and active lists.
+              Existing buyers keep their downloads. if you want to restore it then go to archive
             </p>
           </div>
         ) : (

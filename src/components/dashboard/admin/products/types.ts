@@ -74,6 +74,8 @@ export type AdminProductDetail = {
   tags: string[];
   status: ProductStatus;
   rejectionReason: string | null;
+  deletionLabel: string | null;
+  deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
