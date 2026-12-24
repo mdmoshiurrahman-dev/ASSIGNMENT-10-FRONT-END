@@ -21,19 +21,25 @@ export type ExploreProduct = {
   thumbnail: string;
   category: string;
   shortDescription: string;
-  fullDescription: string;
   tags: string[];
   sellerName: string;
-  isVerifiedSeller: boolean;
   regularPrice: number;
   discountPrice: number | null;
-  effectivePrice: number;
   averageRating: number;
   reviewCount: number;
-  fileType: string;
-  software: string;
-  assetType: string;
-  totalSales: number;
   createdAt: string;
-  status: "Approved";
+};
+
+export type ExploreProductsMeta = {
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+};
+
+export type ExploreProductsResponse = {
+  success: true;
+  message: string;
+  data: ExploreProduct[];
+  meta: ExploreProductsMeta;
 };

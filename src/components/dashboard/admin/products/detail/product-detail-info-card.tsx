@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format-date";
+import { getEffectivePrice } from "@/lib/product-price";
 
 import type { AdminProductDetail } from "../types";
 import { formatPrice } from "./product-detail-utils";
@@ -31,7 +32,7 @@ export function ProductDetailInfoCard({
             Effective price
           </p>
           <p className="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
-            {formatPrice(product.effectivePrice)}
+            {formatPrice(getEffectivePrice(product))}
           </p>
         </div>
 

@@ -70,7 +70,6 @@ export type AdminProductDetail = {
   digitalFileUrl: AdminProductDigitalFile;
   regularPrice: number;
   discountPrice: number | null;
-  effectivePrice: number;
   tags: string[];
   status: ProductStatus;
   rejectionReason: string | null;

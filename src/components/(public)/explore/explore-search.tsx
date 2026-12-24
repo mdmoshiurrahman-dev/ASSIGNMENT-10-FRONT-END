@@ -8,7 +8,6 @@ type ExploreSearchProps = {
   value: string;
   onChange: (value: string) => void;
 };
-
 export function ExploreSearch({ value, onChange }: ExploreSearchProps) {
   return (
     <div className="relative">

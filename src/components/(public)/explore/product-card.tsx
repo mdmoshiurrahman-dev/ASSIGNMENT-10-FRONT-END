@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { getEffectivePrice } from "@/lib/product-price";
 
 import type { ExploreProduct } from "./types";
 
@@ -20,14 +20,11 @@ function formatPrice(amount: number) {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const effectivePrice = getEffectivePrice(product);
   const discountPercent =
     product.discountPrice !== null && product.regularPrice > 0
-      ? Math.round(
-          ((product.regularPrice - product.effectivePrice) /
-            product.regularPrice) *
-            100,
-        )
-      : null;
+      ? Math.round((product.discountPrice / product.regularPrice) * 100)
+      : 0;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
@@ -42,6 +39,9 @@ export function ProductCard({ product }: ProductCardProps) {
         />
         <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
           {product.category}
+        </span>
+        <span className="absolute top-3 right-3 rounded-full bg-emerald-500/90 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+          {discountPercent}% OFF
         </span>
       </div>
 
@@ -71,39 +71,21 @@ export function ProductCard({ product }: ProductCardProps) {
             <p className="text-sm text-muted-foreground">No ratings yet</p>
           )}
 
-          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            <span className="truncate">by {product.sellerName}</span>
-            {product.isVerifiedSeller && (
-              <span title="Verified seller" className="shrink-0">
-                <BadgeCheck
-                  className="size-4 text-emerald-600 dark:text-emerald-400"
-                  aria-label="Verified seller"
-                />
-              </span>
-            )}
+          <p className="text-sm text-muted-foreground">
+            by {product.sellerName}
           </p>
         </div>
 
         <div className="mt-auto space-y-3">
           <div className="flex flex-wrap items-baseline gap-2">
             <span className="text-lg font-bold">
-              {formatPrice(product.effectivePrice)}
+              {formatPrice(effectivePrice)}
             </span>
             {product.discountPrice !== null && (
               <>
                 <span className="text-sm text-muted-foreground line-through">
                   {formatPrice(product.regularPrice)}
                 </span>
-                {discountPercent !== null && discountPercent > 0 && (
-                  <span
-                    className={cn(
-                      "rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600",
-                      "dark:text-emerald-400",
-                    )}
-                  >
-                    -{discountPercent}%
-                  </span>
-                )}
               </>
             )}
           </div>
