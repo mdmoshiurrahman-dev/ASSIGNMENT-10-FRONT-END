@@ -24,6 +24,11 @@ export {
 } from "./product-utils";
 export type {
   AdminProduct,
+  AdminProductDetail,
+  AdminProductDetailResponse,
+  AdminProductDetailResult,
+  AdminProductDetailSeller,
+  AdminProductDigitalFile,
   AdminProductsFetchResult,
   AdminProductsResponse,
   AdminProductsResult,

@@ -41,3 +41,58 @@ export type AdminProductsFetchResult =
       status: "error";
       message: string;
     };
+
+export type AdminProductDetailSeller = {
+  _id: string;
+  name: string;
+  email: string;
+  image: string | null;
+};
+
+export type AdminProductDigitalFile = {
+  url: string;
+  publicId: string;
+  resourceType: string;
+  originalFilename: string;
+  size: number;
+};
+
+export type AdminProductDetail = {
+  _id: string;
+  sellerId: string;
+  seller: AdminProductDetailSeller;
+  title: string;
+  category: string;
+  shortDescription: string;
+  fullDescription: string;
+  thumbnail: string;
+  previewImages: string[];
+  digitalFileUrl: AdminProductDigitalFile;
+  regularPrice: number;
+  discountPrice: number | null;
+  effectivePrice: number;
+  tags: string[];
+  status: ProductStatus;
+  rejectionReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminProductDetailResponse = {
+  success: boolean;
+  message?: string;
+  data?: AdminProductDetail;
+};
+
+export type AdminProductDetailResult =
+  | {
+      status: "ok";
+      product: AdminProductDetail;
+    }
+  | {
+      status: "not-found";
+    }
+  | {
+      status: "error";
+      message: string;
+    };

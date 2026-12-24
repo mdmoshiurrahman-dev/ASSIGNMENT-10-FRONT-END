@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const USERS_LIST_PATH = "/dashboard/admin/users";
 
-export function BackToUsersButton() {
+export function BackButton({ path }: { path: string }) {
   const router = useRouter();
 
   function handleBack() {
@@ -16,7 +16,7 @@ export function BackToUsersButton() {
       return;
     }
 
-    router.push(USERS_LIST_PATH);
+    router.push(path);
   }
 
   return (
@@ -28,7 +28,7 @@ export function BackToUsersButton() {
       className="w-fit cursor-pointer"
     >
       <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-      Back to users
+      Back
     </Button>
   );
 }

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { uploadImageToImgBB } from "@/lib/imgbb";
 import { Spinner } from "@/components/ui/spinner";
 import GoogleLogin from "@/components/(auth)/GoogleLogin";
+import Image from "next/image";
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -165,7 +166,9 @@ export function RegisterForm() {
                   <div className="flex size-13 items-center justify-center overflow-hidden rounded-full border-2 border-background bg-muted text-muted-foreground ring-1 ring-border">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
+                       height={800}
+                       width={800}
                         src={photo.url}
                         alt="Profile preview"
                         className="size-full object-cover"

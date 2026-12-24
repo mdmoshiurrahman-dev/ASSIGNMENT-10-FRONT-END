@@ -19,7 +19,6 @@ export const PRODUCT_STATUS_OPTIONS: Option<ProductStatus>[] = [
 
 export const PRODUCT_STATUS_FILTER_OPTIONS: Option<ProductFilterStatus>[] = [
   ...PRODUCT_STATUS_OPTIONS,
-  { value: "all", label: "All" },
 ];
 
 export const PRODUCT_CATEGORY_FILTER_OPTIONS: Option<string>[] = [

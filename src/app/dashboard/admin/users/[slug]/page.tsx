@@ -7,6 +7,7 @@ import {
   UserDetailError,
   UserDetailHeader,
 } from "@/components/dashboard/admin/users";
+import { BackButton } from "@/components/dashboard/admin/users/back-to-users-button";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 import type { AdminUserDetail, AdminUserDetailResponse } from "@/types";
@@ -76,7 +77,7 @@ export default async function AdminUserDetailsPage({
 
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
-      <BackToUsersButton />
+      <BackButton path="/dashboard/admin/users" />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_auto]">
         <UserDetailHeader
