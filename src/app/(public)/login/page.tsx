@@ -1,5 +1,6 @@
 
 import { LockKeyhole, ShieldCheck, Sparkles } from "lucide-react"
+import { Suspense } from "react"
 
 import { LoginForm } from "@/components/(auth)/login-form"
 
@@ -62,8 +63,9 @@ export default function Login() {
           </p>
         </div>
 
-       
+        <Suspense fallback={<div>Loading...</div>}>
           <LoginForm />
+        </Suspense>
       </section>
     </div>
   )

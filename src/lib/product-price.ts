@@ -4,5 +4,5 @@ type ProductPriceFields = {
 };
 
 export function getEffectivePrice(product: ProductPriceFields) {
-  return product.regularPrice - (product.discountPrice ?? 0);
+  return product?.regularPrice - (product?.discountPrice ?? 0);
 }

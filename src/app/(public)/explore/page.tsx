@@ -115,9 +115,6 @@ function ExploreContent() {
       query ? `?${query}` : ""
     }`;
 
-    setIsLoading(true);
-    setError("");
-
     fetch(url, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Request failed");

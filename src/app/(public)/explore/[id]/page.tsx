@@ -1,10 +1,15 @@
-export default async function ExploreProductPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+import { getDummyProductDetail } from "@/components/(public)/explore/product-detail-data";
+import { ProductDetailView } from "@/components/(public)/explore/product-detail-view";
 
-  // Details UI intentionally left out for now; only the dynamic param is read.
-  return <div hidden data-product-id={id} />;
+type ExploreProductDetailPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function ExploreProductDetailPage({
+  params,
+}: ExploreProductDetailPageProps) {
+  const { id } = await params;
+  const product = getDummyProductDetail(id);
+
+  return <ProductDetailView product={product} />;
 }

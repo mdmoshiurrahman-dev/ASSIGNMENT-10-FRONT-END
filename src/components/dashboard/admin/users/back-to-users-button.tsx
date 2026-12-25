@@ -32,3 +32,6 @@ export function BackButton({ path }: { path: string }) {
     </Button>
   );
 }
+
+export { BackButton as BackToUsersButton };
+

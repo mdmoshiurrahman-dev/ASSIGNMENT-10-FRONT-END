@@ -61,11 +61,12 @@ function PasswordInput({
   );
 }
 
-export function LoginForm() {
+function LoginFormInner() {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect");
   const router = useRouter();
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -160,3 +161,5 @@ export function LoginForm() {
     </Card>
   );
 }
+
+export { LoginFormInner as LoginForm };
