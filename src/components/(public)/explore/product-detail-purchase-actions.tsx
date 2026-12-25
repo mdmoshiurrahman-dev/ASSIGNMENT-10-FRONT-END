@@ -21,9 +21,51 @@ export function ProductDetailPurchaseActions({
   id,
   whiteList,
 }: ProductDetailPurchaseActionsProps) {
+  const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
-  function handleBuyNow() {}
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+
+  async function handleBuyNow() {
+    const token = await getJwtTokenInClient();
+    if (!token) {
+      router.push(`/login?redirect=/explore/${id}`);
+      return;
+    }
+
+    setIsCreatingOrder(true);
+    try {
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/orders`,
+        token,
+        "POST",
+        { productId: id },
+      );
+      const result = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+        insertedId?: string;
+      } | null;
+
+      if (!res.ok || !result?.success) {
+        toast.add({
+          type: "error",
+          description: result?.message || "Failed to create order.",
+        });
+        return;
+      }
+
+      console.log("Inserted order id:", result.insertedId);
+    } catch (error) {
+      console.error("Failed to create order:", error);
+      toast.add({
+        type: "error",
+        description: "Failed to create order.",
+      });
+    } finally {
+      setIsCreatingOrder(false);
+    }
+  }
 
   async function handleWishlistToggle() {
     const token = await getJwtTokenInClient();
@@ -57,9 +99,9 @@ export function ProductDetailPurchaseActions({
           size="lg"
           className="h-11 flex-1 rounded-xl text-sm font-semibold shadow-sm"
           onClick={handleBuyNow}
-          disabled={isPending}
+          disabled={isPending || isCreatingOrder}
         >
-          {isPending ? (
+          {isPending || isCreatingOrder ? (
             <Loader2 className="animate-spin" aria-hidden="true" />
           ) : (
             <ShoppingBag aria-hidden="true" />
