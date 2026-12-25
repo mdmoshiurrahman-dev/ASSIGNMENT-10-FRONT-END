@@ -165,7 +165,6 @@ export function RegisterForm() {
                 <div className="relative shrink-0">
                   <div className="flex size-13 items-center justify-center overflow-hidden rounded-full border-2 border-background bg-muted text-muted-foreground ring-1 ring-border">
                     {photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <Image
                        height={800}
                        width={800}

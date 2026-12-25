@@ -59,7 +59,6 @@ export function ProductDetailMedia({ product }: ProductDetailMediaProps) {
                 className="overflow-hidden rounded-lg border bg-muted"
               >
                 <div className="aspect-video w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <Image
                     width={800}
                     height={800}

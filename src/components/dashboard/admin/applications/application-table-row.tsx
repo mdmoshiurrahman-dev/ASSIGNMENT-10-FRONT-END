@@ -1,10 +1,5 @@
-import Link from "next/link";
-import { Eye } from "lucide-react";
-
-import { buttonVariants } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format-date";
-import { cn } from "@/lib/utils";
 
 import { ApplicationStatusBadge } from "./application-status-badge";
 import { getInitials } from "./application-utils";

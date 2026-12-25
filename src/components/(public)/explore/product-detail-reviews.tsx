@@ -1,16 +1,67 @@
+"use client";
+
+import { useRef, useState } from "react";
 import { BadgeCheck, MessageSquare, ShieldCheck, Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { cn } from "@/lib/cn";
 
 import type { ProductDetailReview } from "./product-detail-types";
 import { formatShortDate } from "./product-detail-utils";
+
+const REVIEWS_PER_PAGE = 6;
+
+type PaginationRangeItem = number | "ellipsis";
 
 type ProductDetailReviewsProps = {
   averageRating: number;
   reviewCount: number;
   reviews: ProductDetailReview[];
 };
+
+function getPaginationRange(
+  currentPage: number,
+  totalPages: number,
+): PaginationRangeItem[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 4) {
+    return [1, 2, 3, 4, 5, "ellipsis", totalPages];
+  }
+
+  if (currentPage >= totalPages - 3) {
+    return [
+      1,
+      "ellipsis",
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
+  }
+
+  return [
+    1,
+    "ellipsis",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis",
+    totalPages,
+  ];
+}
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -34,7 +85,7 @@ function StarRating({
 
   return (
     <span
-      role="img"
+      role='img'
       aria-label={`Rated ${clampedRating.toFixed(1)} out of 5`}
       className={cn("relative inline-flex w-max", className)}
     >
@@ -67,6 +118,34 @@ export function ProductDetailReviews({
   reviewCount,
   reviews,
 }: ProductDetailReviewsProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.ceil(reviews.length / REVIEWS_PER_PAGE);
+  const activePage = Math.min(
+    Math.max(currentPage, 1),
+    Math.max(totalPages, 1),
+  );
+  const startIndex = (activePage - 1) * REVIEWS_PER_PAGE;
+  const visibleReviews = reviews.slice(
+    startIndex,
+    startIndex + REVIEWS_PER_PAGE,
+  );
+  const pageRange = getPaginationRange(activePage, totalPages);
+  const isPreviousDisabled = activePage <= 1;
+  const isNextDisabled = activePage >= totalPages;
+  const firstItem = totalPages > 0 ? startIndex + 1 : 0;
+  const lastItem = Math.min(startIndex + REVIEWS_PER_PAGE, reviews.length);
+
+  function changePage(page: number) {
+    const nextPage = Math.min(Math.max(page, 1), Math.max(totalPages, 1));
+
+    if (nextPage === activePage) return;
+
+    setCurrentPage(nextPage);
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <section
       aria-labelledby="product-reviews-heading"
@@ -112,9 +191,9 @@ export function ProductDetailReviews({
         </div>
       </div>
 
-      {reviews.length > 0 ? (
-        <div className="mt-5 space-y-3">
-          {reviews.map((review) => (
+      {visibleReviews.length > 0 ? (
+        <div ref={listRef} className="mt-5 scroll-mt-24 space-y-3">
+          {visibleReviews.map((review) => (
             <article
               key={review.id}
               className="rounded-xl border border-border/80 bg-background/60 p-4"
@@ -170,6 +249,73 @@ export function ProductDetailReviews({
           </p>
         </div>
       )}
+
+      {totalPages > 1 ? (
+        <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            Showing {firstItem}–{lastItem} of {reviews.length} reviews
+          </p>
+
+          <Pagination
+            aria-label="Product reviews pagination"
+            className="mx-0 w-full justify-center sm:w-auto sm:justify-end"
+          >
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#reviews"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    changePage(activePage - 1);
+                  }}
+                  aria-disabled={isPreviousDisabled}
+                  tabIndex={isPreviousDisabled ? -1 : undefined}
+                  className={cn(
+                    isPreviousDisabled && "pointer-events-none opacity-50",
+                  )}
+                />
+              </PaginationItem>
+
+              {pageRange.map((item, index) =>
+                item === "ellipsis" ? (
+                  <PaginationItem key={`ellipsis-${index}`}>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                ) : (
+                  <PaginationItem key={item}>
+                    <PaginationLink
+                      href="#reviews"
+                      isActive={item === activePage}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        changePage(item);
+                      }}
+                      aria-label={`Go to reviews page ${item}`}
+                    >
+                      {item}
+                    </PaginationLink>
+                  </PaginationItem>
+                ),
+              )}
+
+              <PaginationItem>
+                <PaginationNext
+                  href="#reviews"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    changePage(activePage + 1);
+                  }}
+                  aria-disabled={isNextDisabled}
+                  tabIndex={isNextDisabled ? -1 : undefined}
+                  className={cn(
+                    isNextDisabled && "pointer-events-none opacity-50",
+                  )}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+      ) : null}
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
         <ShieldCheck

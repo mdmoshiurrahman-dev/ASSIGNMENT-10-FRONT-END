@@ -5,8 +5,6 @@ import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-const USERS_LIST_PATH = "/dashboard/admin/users";
-
 export function BackButton({ path }: { path: string }) {
   const router = useRouter();
 

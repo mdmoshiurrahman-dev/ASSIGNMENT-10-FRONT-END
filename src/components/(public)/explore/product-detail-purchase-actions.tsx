@@ -32,15 +32,6 @@ export function ProductDetailPurchaseActions({
       return;
     }
 
-    if (user.role === "admin") {
-      toast.add({
-        type: "error",
-        title: "Admins cannot purchase products",
-        description: "Please use a buyer or seller account to check out.",
-      });
-      return;
-    }
-
     router.push("/checkout");
   }
 
@@ -75,6 +66,10 @@ export function ProductDetailPurchaseActions({
     });
   }
 
+  if (session?.user.role === "admin") {
+    return;
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2.5">
@@ -105,9 +100,7 @@ export function ProductDetailPurchaseActions({
           onClick={handleWishlistToggle}
           disabled={isPending}
           aria-pressed={isWishlisted}
-          aria-label={
-            isWishlisted ? "Remove from wishlist" : "Add to wishlist"
-          }
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
           <Heart
             className={cn(isWishlisted && "fill-current")}

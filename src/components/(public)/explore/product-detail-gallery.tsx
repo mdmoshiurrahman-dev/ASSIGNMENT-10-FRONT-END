@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {  useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import {  Maximize2,  } from "lucide-react";
 
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -21,49 +24,14 @@ export function ProductDetailGallery({
   discountPercent,
 }: ProductDetailGalleryProps) {
   const safeImages = images.filter(Boolean);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-
-  const goPrev = useCallback(() => {
-    setActiveIndex((index) => (index - 1 + safeImages.length) % safeImages.length);
-  }, [safeImages.length]);
-
-  const goNext = useCallback(() => {
-    setActiveIndex((index) => (index + 1) % safeImages.length);
-  }, [safeImages.length]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      } else if (event.key === "ArrowLeft") {
-        goPrev();
-      } else if (event.key === "ArrowRight") {
-        goNext();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isOpen, goPrev, goNext]);
-
-  const activeImage = safeImages[activeIndex] ?? safeImages[0];
-
-  if (!activeImage) {
-    return null;
-  }
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section aria-label="Product preview gallery" className="flex flex-col gap-3">
+    <section
+      aria-label="Product preview gallery"
+      className="flex flex-col gap-3"
+    >
       <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm">
         <button
           type="button"
@@ -72,7 +40,7 @@ export function ProductDetailGallery({
           aria-label={`Open full screen preview of ${title}`}
         >
           <Image
-            src={activeImage}
+            src={safeImages[activeIndex]}
             alt={`${title} preview ${activeIndex + 1}`}
             fill
             priority
@@ -104,7 +72,6 @@ export function ProductDetailGallery({
         </Button>
       </div>
 
-      {safeImages.length > 1 ? (
         <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
           {safeImages.map((image, index) => (
             <button
@@ -130,74 +97,12 @@ export function ProductDetailGallery({
             </button>
           ))}
         </div>
-      ) : null}
-
-      {isOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} image preview`}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm sm:p-8"
-          onClick={() => setIsOpen(false)}
-        >
-          <div
-            className="relative flex h-full max-h-[88vh] w-full max-w-6xl flex-col gap-4"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 text-white">
-              <span className="text-sm font-medium text-white/80">
-                {activeIndex + 1} / {safeImages.length}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="rounded-full bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close full screen preview"
-                autoFocus
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </div>
-
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl">
-              <Image
-                src={activeImage}
-                alt={`${title} full screen preview ${activeIndex + 1}`}
-                fill
-                sizes="90vw"
-                className="object-contain"
-              />
-            </div>
-
-            {safeImages.length > 1 ? (
-              <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon"
-                  className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-background/90 shadow-md hover:bg-background sm:left-4"
-                  onClick={goPrev}
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-background/90 shadow-md hover:bg-background sm:right-4"
-                  onClick={goNext}
-                  aria-label="Next image"
-                >
-                  <ChevronRight aria-hidden="true" />
-                </Button>
-              </>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+       <Lightbox
+        open={isOpen}
+        close={() => setIsOpen(false)}
+        slides={safeImages.map((src) => ({ src }))}
+        plugins={[Zoom]}
+      />
     </section>
   );
 }

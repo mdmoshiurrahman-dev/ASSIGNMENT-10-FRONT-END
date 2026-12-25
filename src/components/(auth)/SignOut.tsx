@@ -1,4 +1,3 @@
-import React from "react";
 import { Button } from "../ui/button";
 import { signOut } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";

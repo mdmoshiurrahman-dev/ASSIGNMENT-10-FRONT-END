@@ -24,6 +24,11 @@ export type ProductDetail = {
   fileType: string;
   fileSize: number;
   updatedAt: string;
-  isWishlisted: boolean;
   reviews: ProductDetailReview[];
+};
+
+export type ProductDetailResponse = {
+  success: boolean;
+  message: string;
+  data?: ProductDetail;
 };

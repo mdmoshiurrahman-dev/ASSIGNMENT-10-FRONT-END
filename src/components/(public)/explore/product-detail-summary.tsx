@@ -133,7 +133,7 @@ export function ProductDetailSummary({
 
         <ProductDetailPurchaseActions
           productTitle={product.title}
-          initialWishlisted={product.isWishlisted}
+          initialWishlisted={false}
         />
 
         {product.tags.length > 0 ? (

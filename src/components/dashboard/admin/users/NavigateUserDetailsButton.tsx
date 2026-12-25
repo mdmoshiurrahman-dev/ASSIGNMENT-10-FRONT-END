@@ -2,7 +2,6 @@
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/dist/client/components/navigation";
-import React from "react";
 
 const NavigateUserDetailsButton = ({
   userId,

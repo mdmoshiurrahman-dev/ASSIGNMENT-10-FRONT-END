@@ -1,5 +1,3 @@
-import { format } from "date-fns";
-
 import { getEffectivePrice } from "@/lib/product-price";
 
 import type { ProductDetail } from "./product-detail-types";
@@ -42,12 +40,28 @@ function parseDate(value: string) {
 
 export function formatLongDate(value: string) {
   const date = parseDate(value);
-  return date ? format(date, "MMMM d, yyyy") : "Not provided";
+
+  if (!date) return "Not provided";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 export function formatShortDate(value: string) {
   const date = parseDate(value);
-  return date ? format(date, "MMM d, yyyy") : "Not provided";
+
+  if (!date) return "Not provided";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 export function getDiscountPercent(

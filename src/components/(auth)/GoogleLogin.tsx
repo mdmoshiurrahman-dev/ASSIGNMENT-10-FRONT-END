@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
 import { Button } from "../ui/button";
 import { signIn } from "@/lib/auth-client";
 import { toast } from "../ui/toast";

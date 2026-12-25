@@ -3,7 +3,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/dist/client/components/navigation";
-import React from "react";
 
 const ReviewButton = ({ id, storeName }: { id: string; storeName: string }) => {
   const router = useRouter();

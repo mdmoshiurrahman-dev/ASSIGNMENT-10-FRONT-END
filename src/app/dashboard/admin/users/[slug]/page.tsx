@@ -1,7 +1,6 @@
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
   AdminActionsCard,
-  BackToUsersButton,
   SellerInfoCard,
   UserCommonInfo,
   UserDetailError,

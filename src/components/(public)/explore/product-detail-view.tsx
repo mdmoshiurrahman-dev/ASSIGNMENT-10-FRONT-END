@@ -15,7 +15,7 @@ type ProductDetailViewProps = {
 };
 
 export function ProductDetailView({ product }: ProductDetailViewProps) {
-  const images = [product.thumbnail, ...product.previewImages].filter(Boolean);
+  const images = [...product.previewImages]
   const discountPercent = getDiscountPercent(product);
 
   return (
