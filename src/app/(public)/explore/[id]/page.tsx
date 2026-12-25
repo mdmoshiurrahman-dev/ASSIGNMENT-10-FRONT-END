@@ -8,17 +8,19 @@ import type {
 } from "@/components/(public)/explore/product-detail-types";
 import { ProductDetailView } from "@/components/(public)/explore/product-detail-view";
 import { fetcher } from "@/lib/fetcher";
+import { getJwtInServer } from "@/lib/getJwtInServer";
 
 type ExploreProductDetailPageProps = {
   params: Promise<{ id: string }>;
 };
 
 type ProductDetailResult =
-  | { status: "ok"; product: ProductDetail }
+  | { status: "ok"; product: ProductDetail; whiteList: { status: boolean } }
   | { status: "not-found" }
   | { status: "error"; message: string };
 
 async function getProductDetail(id: string): Promise<ProductDetailResult> {
+  const token = await getJwtInServer();
   const normalizedId = id.trim();
 
   if (!normalizedId) {
@@ -27,8 +29,17 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
 
   try {
     const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/products/${encodeURIComponent(normalizedId)}`;
-    const res = await fetcher(url, undefined, "GET", undefined, "no-store");
-
+    const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/${id}`;
+    const [res, whiteListRes] = await Promise.all([
+      await fetcher(url, undefined, "GET", undefined, "no-store"),
+      await fetcher(
+        whiteListUrl,
+        token as string,
+        "GET",
+        undefined,
+        "no-store",
+      ),
+    ]);
     if (res.status === 400 || res.status === 404) {
       return { status: "not-found" };
     }
@@ -36,14 +47,14 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
     const json = (await res
       .json()
       .catch(() => null)) as ProductDetailResponse | null;
-     
+    const whiteList = await whiteListRes.json();
     if (!json?.success || !json.data) {
       return {
         status: "error",
         message: json?.message || "Failed to load product. Please try again.",
       };
     }
-    return { status: "ok", product: json.data };
+    return { status: "ok", product: json.data, whiteList };
   } catch (error) {
     console.error("Failed to fetch product details:", error);
     return {
@@ -72,5 +83,7 @@ export default async function ExploreProductDetailPage({
     );
   }
 
-  return <ProductDetailView product={result.product} />;
+  return (
+    <ProductDetailView whiteList={result.whiteList} product={result.product} />
+  );
 }

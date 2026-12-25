@@ -12,9 +12,10 @@ import { getDiscountPercent } from "./product-detail-utils";
 
 type ProductDetailViewProps = {
   product: ProductDetail;
+  whiteList:{status:boolean}
 };
 
-export function ProductDetailView({ product }: ProductDetailViewProps) {
+export function ProductDetailView({ product, whiteList }: ProductDetailViewProps) {
   const images = [...product.previewImages]
   const discountPercent = getDiscountPercent(product);
 
@@ -64,6 +65,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
         <div className="order-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <div className="lg:sticky lg:top-24">
             <ProductDetailSummary
+              whiteList = {whiteList}
               product={product}
               discountPercent={discountPercent}
             />

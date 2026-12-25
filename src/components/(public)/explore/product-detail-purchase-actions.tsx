@@ -8,62 +8,36 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
+import { ENVIRONMENTVARIABLES } from "@/app/env";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 
 type ProductDetailPurchaseActionsProps = {
-  productTitle: string;
-  initialWishlisted: boolean;
+  id: string;
+  whiteList: { status: boolean };
 };
 
 export function ProductDetailPurchaseActions({
-  productTitle,
-  initialWishlisted,
+  id,
+  whiteList,
 }: ProductDetailPurchaseActionsProps) {
   const router = useRouter();
   const { data: session, isPending } = useSession();
-  const [isWishlisted, setIsWishlisted] = useState(initialWishlisted);
+  const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
+  console.log("--------> ", whiteList.status);
+  function handleBuyNow() {}
 
-  function handleBuyNow() {
-    if (isPending) return;
-
-    const user = session?.user;
-
-    if (!user) {
-      router.push("/register");
-      return;
+  async function handleWishlistToggle() {
+    setIsWishlisted(!isWishlisted);
+    const token = await getJwtTokenInClient();
+    if (!isWishlisted) {
+      const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/set/${id}`;
+      const res = await fetcher(whiteListUrl, token as string, "POST");
     }
-
-    router.push("/checkout");
-  }
-
-  function handleWishlistToggle() {
-    if (isPending) return;
-
-    const user = session?.user;
-
-    if (!user) {
-      router.push("/register");
-      return;
+    if (isWishlisted) {
+      const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/delete/${id}`;
+      const res = await fetcher(whiteListUrl, token as string, "DELETE");
     }
-
-    if (user.role === "admin") {
-      toast.add({
-        type: "error",
-        title: "Wishlist is unavailable for admins",
-        description: "Sign in as a buyer or seller to save products.",
-      });
-      return;
-    }
-
-    const nextState = !isWishlisted;
-    setIsWishlisted(nextState);
-
-    toast.add({
-      type: "success",
-      title: nextState ? "Added to wishlist" : "Removed from wishlist",
-      description: nextState
-        ? `${productTitle} is saved to your wishlist.`
-        : `${productTitle} was removed from your wishlist.`,
-    });
   }
 
   if (session?.user.role === "admin") {
@@ -93,7 +67,7 @@ export function ProductDetailPurchaseActions({
           variant="outline"
           size="lg"
           className={cn(
-            "h-11 rounded-xl px-3 sm:px-4",
+            "h-11 rounded-xl px-3 sm:px-4 cursor-pointer",
             isWishlisted &&
               "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-200",
           )}

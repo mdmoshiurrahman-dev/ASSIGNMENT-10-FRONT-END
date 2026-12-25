@@ -1,10 +1,4 @@
-import {
-  CalendarDays,
-  FileArchive,
-  HardDrive,
-  Star,
-  Tag,
-} from "lucide-react";
+import { CalendarDays, FileArchive, HardDrive, Star, Tag } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -21,9 +15,11 @@ import {
 type ProductDetailSummaryProps = {
   product: ProductDetail;
   discountPercent: number | null;
+  whiteList: { status: boolean };
 };
 
 export function ProductDetailSummary({
+  whiteList,
   product,
   discountPercent,
 }: ProductDetailSummaryProps) {
@@ -132,8 +128,8 @@ export function ProductDetailSummary({
         <Separator />
 
         <ProductDetailPurchaseActions
-          productTitle={product.title}
-          initialWishlisted={false}
+          whiteList={whiteList}
+          id={product.id}
         />
 
         {product.tags.length > 0 ? (
