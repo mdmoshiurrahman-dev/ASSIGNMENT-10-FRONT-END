@@ -21,22 +21,27 @@ export function ProductDetailPurchaseActions({
   id,
   whiteList,
 }: ProductDetailPurchaseActionsProps) {
-  const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
-  console.log("--------> ", whiteList.status);
   function handleBuyNow() {}
 
   async function handleWishlistToggle() {
-    setIsWishlisted(!isWishlisted);
     const token = await getJwtTokenInClient();
     if (!isWishlisted) {
       const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/set/${id}`;
       const res = await fetcher(whiteListUrl, token as string, "POST");
+      const result = await res.json();
+      if (result.insertedId) {
+        setIsWishlisted(true);
+      }
     }
     if (isWishlisted) {
       const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/delete/${id}`;
       const res = await fetcher(whiteListUrl, token as string, "DELETE");
+      const result = await res.json();
+      if (result.deletedCount > 0) {
+        setIsWishlisted(false);
+      }
     }
   }
 
