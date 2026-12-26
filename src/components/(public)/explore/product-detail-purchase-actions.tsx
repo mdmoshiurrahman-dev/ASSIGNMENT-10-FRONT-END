@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Heart, Loader2, ShieldCheck, ShoppingBag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -22,7 +21,6 @@ export function ProductDetailPurchaseActions({
   id,
   whiteList,
 }: ProductDetailPurchaseActionsProps) {
-  const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
@@ -32,7 +30,12 @@ export function ProductDetailPurchaseActions({
   async function handleBuyNow() {
     const trimmedPhone = phone.trim();
     if (!/^01[3-9]\d{8}$/.test(trimmedPhone)) {
-      setPhoneError("Enter a valid 11-digit BD phone number.");
+      const message = "Enter a valid 11-digit BD phone number.";
+      setPhoneError(message);
+      toast.add({
+        type: "error",
+        description: message,
+      });
       return;
     }
     setPhoneError("");
@@ -48,12 +51,11 @@ export function ProductDetailPurchaseActions({
       );
       const result = (await res.json().catch(() => null)) as {
         success?: boolean;
-        status?: boolean;
         message?: string;
-        insertedId?: string;
+        GatewayPageURL?: string;
       } | null;
 
-      if (!res.ok || (!result?.success && !result?.status)) {
+      if (!res.ok || !result?.success) {
         toast.add({
           type: "error",
           description: result?.message || "Failed to create order.",
@@ -61,10 +63,15 @@ export function ProductDetailPurchaseActions({
         return;
       }
 
-  
+      if (!result.GatewayPageURL) {
+        toast.add({
+          type: "error",
+          description: "Failed to initiate payment.",
+        });
+        return;
+      }
 
-
-
+      window.location.href = result.GatewayPageURL;
     } catch (error) {
       console.error("Failed to create order:", error);
       toast.add({
