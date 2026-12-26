@@ -37,7 +37,9 @@ export type PurchaseDetailData = {
 };
 
 export type PurchaseReview = {
-  itemId: string;
+  _id: string;
+  productId: string;
+  reviewerId: string;
   rating: number;
   comment: string;
   updatedAt: string;

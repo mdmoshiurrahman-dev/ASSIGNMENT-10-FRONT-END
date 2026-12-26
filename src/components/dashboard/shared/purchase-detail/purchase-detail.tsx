@@ -6,14 +6,13 @@ import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 
 import { DownloadSection } from "./download-section";
-import { dummyPurchaseReview } from "./dummy-review";
 import { PriceSummary } from "./price-summary";
 import { ProductCard } from "./product-card";
 import { PurchaseDetailHeader } from "./purchase-detail-header";
 import { PurchaseDetailRetryButton } from "./purchase-detail-retry-button";
 import { ReviewSection } from "./review-section";
 import { TransactionDetails } from "./transaction-details";
-import type { PurchaseDetailData } from "./types";
+import type { PurchaseDetailData, PurchaseReview } from "./types";
 
 export type PurchaseDetailProps = {
   id: string;
@@ -30,9 +29,17 @@ type PurchaseDetailResult =
   | { status: "not-found" }
   | { status: "error"; message: string };
 
-async function getPurchaseDetail(id: string): Promise<PurchaseDetailResult> {
+type ReviewApiResponse = {
+  success?: boolean;
+  message?: string;
+  data?: PurchaseReview | null;
+};
+
+async function getPurchaseDetail(
+  id: string,
+  token: string,
+): Promise<PurchaseDetailResult> {
   try {
-    const token = await getJwtInServer();
     const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/orders/my/${encodeURIComponent(id)}`;
     const res = await fetcher(url, token, "GET", undefined, "no-store");
 
@@ -62,8 +69,31 @@ async function getPurchaseDetail(id: string): Promise<PurchaseDetailResult> {
   }
 }
 
+async function getMyReview(
+  token: string,
+  productId: string,
+): Promise<PurchaseReview | null> {
+  try {
+    const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/reviews/my/${encodeURIComponent(productId)}`;
+    const res = await fetcher(url, token, "GET", undefined, "no-store");
+    const json = (await res.json().catch(() => null)) as
+      | ReviewApiResponse
+      | null;
+
+    if (!res.ok || !json?.success) {
+      return null;
+    }
+
+    return json.data ?? null;
+  } catch (error) {
+    console.error("Failed to fetch review:", error);
+    return null;
+  }
+}
+
 export async function PurchaseDetail({ id }: PurchaseDetailProps) {
-  const result = await getPurchaseDetail(id);
+  const token = (await getJwtInServer()) ?? "";
+  const result = await getPurchaseDetail(id, token);
 
   if (result.status === "not-found") {
     notFound();
@@ -88,7 +118,7 @@ export async function PurchaseDetail({ id }: PurchaseDetailProps) {
   }
 
   const details = result.details;
-  const review = dummyPurchaseReview;
+  const review = await getMyReview(token, details.product.id);
 
   return (
     <div className="flex flex-col gap-5">
@@ -106,7 +136,11 @@ export async function PurchaseDetail({ id }: PurchaseDetailProps) {
 
       <DownloadSection />
 
-      <ReviewSection review={review} />
+      <ReviewSection
+        orderId={details.orderId}
+        productId={details.product.id}
+        review={review}
+      />
     </div>
   );
 }
