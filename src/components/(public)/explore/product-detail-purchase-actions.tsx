@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Heart, Loader2, ShieldCheck, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  Heart,
+  Loader2,
+  ShieldCheck,
+  ShoppingBag,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -11,15 +18,19 @@ import { Input } from "@/components/ui/input";
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtTokenInClient } from "@/lib/getJwtInClient";
+import type { ProductPaymentStatus } from "./product-detail-types";
+import { formatLongDate } from "./product-detail-utils";
 
 type ProductDetailPurchaseActionsProps = {
   id: string;
   whiteList: { status: boolean };
+  paymentStatus: ProductPaymentStatus;
 };
 
 export function ProductDetailPurchaseActions({
   id,
   whiteList,
+  paymentStatus,
 }: ProductDetailPurchaseActionsProps) {
   const { data: session, isPending } = useSession();
   const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
@@ -107,59 +118,95 @@ export function ProductDetailPurchaseActions({
     return;
   }
 
+  const isPaid = paymentStatus.paid;
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="space-y-1.5">
-        <label
-          htmlFor={`buyer-phone-${id}`}
-          className="text-xs font-medium text-foreground"
-        >
-          BD Phone Number
-        </label>
-        <Input
-          id={`buyer-phone-${id}`}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel"
-          maxLength={11}
-          placeholder="01XXXXXXXXX"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value);
-            if (phoneError) {
-              setPhoneError("");
-            }
-          }}
-          disabled={isCreatingOrder}
-          aria-invalid={Boolean(phoneError)}
-          aria-describedby={phoneError ? `buyer-phone-error-${id}` : undefined}
-          className="h-10 rounded-xl"
-        />
-        {phoneError ? (
-          <p
-            id={`buyer-phone-error-${id}`}
-            className="text-xs text-destructive"
+      {isPaid ? (
+        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm dark:bg-emerald-500">
+              <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                Already Purchased
+              </p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Payment complete
+                {paymentStatus.paidAt
+                  ? ` on ${formatLongDate(paymentStatus.paidAt)}`
+                  : ""}
+                . You already own this product — access it from My Purchases.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <label
+            htmlFor={`buyer-phone-${id}`}
+            className="text-xs font-medium text-foreground"
           >
-            {phoneError}
-          </p>
-        ) : null}
-      </div>
+            BD Phone Number
+          </label>
+          <Input
+            id={`buyer-phone-${id}`}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            maxLength={11}
+            placeholder="01XXXXXXXXX"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              if (phoneError) {
+                setPhoneError("");
+              }
+            }}
+            disabled={isCreatingOrder}
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? `buyer-phone-error-${id}` : undefined}
+            className="h-10 rounded-xl"
+          />
+          {phoneError ? (
+            <p
+              id={`buyer-phone-error-${id}`}
+              className="text-xs text-destructive"
+            >
+              {phoneError}
+            </p>
+          ) : null}
+        </div>
+      )}
 
       <div className="flex gap-2.5">
-        <Button
-          type="button"
-          size="lg"
-          className="h-11 flex-1 rounded-xl text-sm font-semibold shadow-sm"
-          onClick={handleBuyNow}
-          disabled={isPending || isCreatingOrder}
-        >
-          {isPending || isCreatingOrder ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
-          ) : (
+        {isPaid ? (
+          <Button
+            nativeButton={false}
+            render={<Link href="/dashboard/buyer/purchases" />}
+            size="lg"
+            className="h-11 flex-1 rounded-xl text-sm font-semibold shadow-sm"
+          >
             <ShoppingBag aria-hidden="true" />
-          )}
-          Buy Now
-        </Button>
+            My Purchases
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            className="h-11 flex-1 rounded-xl text-sm font-semibold shadow-sm"
+            onClick={handleBuyNow}
+            disabled={isPending || isCreatingOrder}
+          >
+            {isPending || isCreatingOrder ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <ShoppingBag aria-hidden="true" />
+            )}
+            Buy Now
+          </Button>
+        )}
 
         <Button
           type="button"
@@ -188,7 +235,9 @@ export function ProductDetailPurchaseActions({
           className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
           aria-hidden="true"
         />
-        Secure checkout · Instant access after purchase
+        {isPaid
+          ? "Verified purchase · Instant access in My Purchases"
+          : "Secure checkout · Instant access after purchase"}
       </p>
     </div>
   );

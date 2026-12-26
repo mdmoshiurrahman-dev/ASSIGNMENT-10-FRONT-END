@@ -32,3 +32,9 @@ export type ProductDetailResponse = {
   message: string;
   data?: ProductDetail;
 };
+
+export type ProductPaymentStatus = {
+  paid: boolean;
+  _id: string | null;
+  paidAt: string | null;
+};

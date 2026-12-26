@@ -5,6 +5,7 @@ import { ProductDetailError } from "@/components/(public)/explore/product-detail
 import type {
   ProductDetail,
   ProductDetailResponse,
+  ProductPaymentStatus,
 } from "@/components/(public)/explore/product-detail-types";
 import { ProductDetailView } from "@/components/(public)/explore/product-detail-view";
 import { fetcher } from "@/lib/fetcher";
@@ -15,7 +16,12 @@ type ExploreProductDetailPageProps = {
 };
 
 type ProductDetailResult =
-  | { status: "ok"; product: ProductDetail; whiteList: { status: boolean } }
+  | {
+      status: "ok";
+      product: ProductDetail;
+      whiteList: { status: boolean };
+      paymentStatus: ProductPaymentStatus;
+    }
   | { status: "not-found" }
   | { status: "error"; message: string };
 
@@ -30,10 +36,18 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
   try {
     const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/products/${encodeURIComponent(normalizedId)}`;
     const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/${id}`;
-    const [res, whiteListRes] = await Promise.all([
+    const paymentStatusUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/orders/payment-status/${encodeURIComponent(normalizedId)}`;
+    const [res, whiteListRes, paymentStatusRes] = await Promise.all([
       await fetcher(url, undefined, "GET", undefined, "no-store"),
       await fetcher(
         whiteListUrl,
+        token as string,
+        "GET",
+        undefined,
+        "no-store",
+      ),
+      await fetcher(
+        paymentStatusUrl,
         token as string,
         "GET",
         undefined,
@@ -48,13 +62,34 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
       .json()
       .catch(() => null)) as ProductDetailResponse | null;
     const whiteList = await whiteListRes.json();
+    const paymentStatusJson = (await paymentStatusRes
+      .json()
+      .catch(() => null)) as {
+      success?: boolean;
+      paid?: boolean;
+      _id?: string | null;
+      paidAt?: string | null;
+    } | null;
+    const paymentStatus: ProductPaymentStatus =
+      paymentStatusRes.ok && paymentStatusJson?.success
+        ? {
+            paid: paymentStatusJson.paid === true,
+            _id: paymentStatusJson._id ?? null,
+            paidAt: paymentStatusJson.paidAt ?? null,
+          }
+        : { paid: false, _id: null, paidAt: null };
     if (!json?.success || !json.data) {
       return {
         status: "error",
         message: json?.message || "Failed to load product. Please try again.",
       };
     }
-    return { status: "ok", product: json.data, whiteList };
+    return {
+      status: "ok",
+      product: json.data,
+      whiteList,
+      paymentStatus,
+    };
   } catch (error) {
     console.error("Failed to fetch product details:", error);
     return {
@@ -84,6 +119,10 @@ export default async function ExploreProductDetailPage({
   }
 
   return (
-    <ProductDetailView whiteList={result.whiteList} product={result.product} />
+    <ProductDetailView
+      whiteList={result.whiteList}
+      product={result.product}
+      paymentStatus={result.paymentStatus}
+    />
   );
 }

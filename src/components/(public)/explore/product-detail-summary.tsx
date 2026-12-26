@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { ProductDetailPurchaseActions } from "./product-detail-purchase-actions";
-import type { ProductDetail } from "./product-detail-types";
+import type {
+  ProductDetail,
+  ProductPaymentStatus,
+} from "./product-detail-types";
 import {
   formatFileSize,
   formatLongDate,
@@ -16,10 +19,12 @@ type ProductDetailSummaryProps = {
   product: ProductDetail;
   discountPercent: number | null;
   whiteList: { status: boolean };
+  paymentStatus: ProductPaymentStatus;
 };
 
 export function ProductDetailSummary({
   whiteList,
+  paymentStatus,
   product,
   discountPercent,
 }: ProductDetailSummaryProps) {
@@ -129,6 +134,7 @@ export function ProductDetailSummary({
 
         <ProductDetailPurchaseActions
           whiteList={whiteList}
+          paymentStatus={paymentStatus}
           id={product.id}
         />
 

@@ -7,15 +7,23 @@ import { ProductDetailDescription } from "./product-detail-description";
 import { ProductDetailGallery } from "./product-detail-gallery";
 import { ProductDetailReviews } from "./product-detail-reviews";
 import { ProductDetailSummary } from "./product-detail-summary";
-import type { ProductDetail } from "./product-detail-types";
+import type {
+  ProductDetail,
+  ProductPaymentStatus,
+} from "./product-detail-types";
 import { getDiscountPercent } from "./product-detail-utils";
 
 type ProductDetailViewProps = {
   product: ProductDetail;
-  whiteList:{status:boolean}
+  whiteList: { status: boolean };
+  paymentStatus: ProductPaymentStatus;
 };
 
-export function ProductDetailView({ product, whiteList }: ProductDetailViewProps) {
+export function ProductDetailView({
+  product,
+  whiteList,
+  paymentStatus,
+}: ProductDetailViewProps) {
   const images = [...product.previewImages]
   const discountPercent = getDiscountPercent(product);
 
@@ -65,7 +73,8 @@ export function ProductDetailView({ product, whiteList }: ProductDetailViewProps
         <div className="order-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <div className="lg:sticky lg:top-24">
             <ProductDetailSummary
-              whiteList = {whiteList}
+              whiteList={whiteList}
+              paymentStatus={paymentStatus}
               product={product}
               discountPercent={discountPercent}
             />
