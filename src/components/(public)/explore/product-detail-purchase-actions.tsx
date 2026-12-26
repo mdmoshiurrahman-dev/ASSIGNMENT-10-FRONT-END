@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
+import { Input } from "@/components/ui/input";
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtTokenInClient } from "@/lib/getJwtInClient";
@@ -25,29 +26,34 @@ export function ProductDetailPurchaseActions({
   const { data: session, isPending } = useSession();
   const [isWishlisted, setIsWishlisted] = useState(whiteList.status);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   async function handleBuyNow() {
-    const token = await getJwtTokenInClient();
-    if (!token) {
-      router.push(`/login?redirect=/explore/${id}`);
+    const trimmedPhone = phone.trim();
+    if (!/^01[3-9]\d{8}$/.test(trimmedPhone)) {
+      setPhoneError("Enter a valid 11-digit BD phone number.");
       return;
     }
+    setPhoneError("");
 
+    const token = await getJwtTokenInClient();
     setIsCreatingOrder(true);
     try {
       const res = await fetcher(
         `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/orders`,
         token,
         "POST",
-        { productId: id },
+        { productId: id, phone: trimmedPhone },
       );
       const result = (await res.json().catch(() => null)) as {
         success?: boolean;
+        status?: boolean;
         message?: string;
         insertedId?: string;
       } | null;
 
-      if (!res.ok || !result?.success) {
+      if (!res.ok || (!result?.success && !result?.status)) {
         toast.add({
           type: "error",
           description: result?.message || "Failed to create order.",
@@ -55,7 +61,10 @@ export function ProductDetailPurchaseActions({
         return;
       }
 
-      console.log("Inserted order id:", result.insertedId);
+  
+
+
+
     } catch (error) {
       console.error("Failed to create order:", error);
       toast.add({
@@ -93,6 +102,42 @@ export function ProductDetailPurchaseActions({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="space-y-1.5">
+        <label
+          htmlFor={`buyer-phone-${id}`}
+          className="text-xs font-medium text-foreground"
+        >
+          BD Phone Number
+        </label>
+        <Input
+          id={`buyer-phone-${id}`}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
+          maxLength={11}
+          placeholder="01XXXXXXXXX"
+          value={phone}
+          onChange={(event) => {
+            setPhone(event.target.value);
+            if (phoneError) {
+              setPhoneError("");
+            }
+          }}
+          disabled={isCreatingOrder}
+          aria-invalid={Boolean(phoneError)}
+          aria-describedby={phoneError ? `buyer-phone-error-${id}` : undefined}
+          className="h-10 rounded-xl"
+        />
+        {phoneError ? (
+          <p
+            id={`buyer-phone-error-${id}`}
+            className="text-xs text-destructive"
+          >
+            {phoneError}
+          </p>
+        ) : null}
+      </div>
+
       <div className="flex gap-2.5">
         <Button
           type="button"
