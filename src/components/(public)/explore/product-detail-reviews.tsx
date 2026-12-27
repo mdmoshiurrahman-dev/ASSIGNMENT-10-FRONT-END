@@ -137,11 +137,6 @@ export function ProductDetailReviews({ reviews }: ProductDetailReviewsProps) {
             </p>
           </div>
         </div>
-
-        <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <BadgeCheck className="size-3.5" aria-hidden="true" />
-          Verified buyers only
-        </div>
       </div>
 
       {visibleReviews.length > 0 ? (
@@ -245,14 +240,6 @@ export function ProductDetailReviews({ reviews }: ProductDetailReviewsProps) {
         </div>
       ) : null}
 
-      <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-        <ShieldCheck
-          className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-          aria-hidden="true"
-        />
-        Reviews are limited to buyers with a verified paid order for this
-        product.
-      </p>
     </section>
   );
 }
