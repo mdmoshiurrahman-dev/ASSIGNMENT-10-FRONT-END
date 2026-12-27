@@ -5,60 +5,24 @@ import { useRouter } from "next/navigation";
 import useEmblaCarousel from "embla-carousel-react";
 import { MessageSquareQuote, Send } from "lucide-react";
 
+import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { useSession } from "@/lib/auth-client";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import Image from "next/image";
 
-type MarketplaceReview = {
+export type MarketplaceReview = {
   id: string;
   name: string;
   image: string | null;
   comment: string;
+  createdAt?: string;
 };
 
-const INITIAL_REVIEWS: MarketplaceReview[] = [
-  {
-    id: "rev-1",
-    name: "Arif Rahman",
-    image: null,
-    comment:
-      "Cleanest digital marketplace I have used. Finding Next.js templates and downloading them right after checkout was effortless.",
-  },
-  {
-    id: "rev-2",
-    name: "Nadia Islam",
-    image: null,
-    comment:
-      "As a seller, getting approved and tracking my sales in one dashboard saves so much time. The 90% payout split is super fair.",
-  },
-  {
-    id: "rev-3",
-    name: "Tariq Hasan",
-    image: null,
-    comment:
-      "Every UI kit I bought matched the preview images. Knowing products are reviewed before going live gives real peace of mind.",
-  },
-  {
-    id: "rev-4",
-    name: "Sumaiya Akter",
-    image: null,
-    comment:
-      "Search and filters make it fast to narrow down by price and file type. Already bookmarked three creators for future projects.",
-  },
-  {
-    id: "rev-5",
-    name: "Mahmudul Karim",
-    image: null,
-    comment:
-      "Secure download links and clear order history mean I never lose access to assets I paid for. Great experience overall.",
-  },
-  {
-    id: "rev-6",
-    name: "Farhana Chowdhury",
-    image: null,
-    comment:
-      "Dark mode looks sharp, pages load fast, and the checkout flow is straightforward. Excited to see more creators join.",
-  },
-];
+type CustomerReviewsProps = {
+  initialReviews?: MarketplaceReview[];
+};
 
 function getInitials(name: string) {
   return name
@@ -69,11 +33,14 @@ function getInitials(name: string) {
     .join("");
 }
 
-export function CustomerReviews() {
+export function CustomerReviews({
+  initialReviews = [],
+}: CustomerReviewsProps) {
   const router = useRouter();
   const { data: session } = useSession();
-  const [reviews, setReviews] = useState<MarketplaceReview[]>(INITIAL_REVIEWS);
+  const [reviews, setReviews] = useState<MarketplaceReview[]>(initialReviews);
   const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const [isPaused, setIsPaused] = useState(false);
 
@@ -93,7 +60,7 @@ export function CustomerReviews() {
     return () => clearInterval(timer);
   }, [emblaApi, isPaused]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!session?.user) {
@@ -102,18 +69,59 @@ export function CustomerReviews() {
     }
 
     const trimmed = comment.trim();
-    if (!trimmed) return;
+    if (!trimmed || submitting) return;
 
-    setReviews((prev) => [
-      {
-        id: `rev-${Date.now()}`,
-        name: session.user.name || "PixelMart User",
-        image: session.user.image ?? null,
-        comment: trimmed,
-      },
-      ...prev,
-    ]);
-    setComment("");
+    setSubmitting(true);
+    try {
+      const token = await getJwtTokenInClient();
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+
+      const res = await fetch(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/marketplace-reviews`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ comment: trimmed }),
+        },
+      );
+
+      const json = (await res.json()) as {
+        success?: boolean;
+        message?: string;
+        data?: MarketplaceReview;
+      };
+
+      if (!res.ok || !json.success || !json.data) {
+        toast.add({
+          title: "Could not submit review",
+          description: json.message ?? "Please try again.",
+          type: "error",
+        });
+        return;
+      }
+
+      setReviews((prev) => [json.data!, ...prev]);
+      setComment("");
+      toast.add({
+        title: "Review posted",
+        description: json.message ?? "Thank you for sharing your experience!",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Could not submit review",
+        description: "Network error. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -156,9 +164,13 @@ export function CustomerReviews() {
               maxLength={280}
               className="h-10 flex-1 rounded-lg border border-border bg-background px-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
-            <Button type="submit" className="h-10 shrink-0 gap-1.5">
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="h-10 shrink-0 gap-1.5"
+            >
               <Send className="size-4" aria-hidden="true" />
-              <span>Post</span>
+              <span>{submitting ? "Posting..." : "Post"}</span>
             </Button>
           </form>
         </div>
@@ -182,7 +194,9 @@ export function CustomerReviews() {
 
                   <div className="mt-5 flex items-center gap-3 border-t border-border/60 pt-4">
                     {review.image ? (
-                      <img
+                      <Image
+                        width={100}
+                        height={100}
                         src={review.image}
                         alt={review.name}
                         className="size-10 rounded-full object-cover"

@@ -1,9 +1,12 @@
 import { Search, ShieldCheck, LayoutGrid } from "lucide-react";
 
-import { CustomerReviews } from "@/components/(public)/home/customer-reviews";
 import { HeroSearch } from "@/components/(public)/home/hero-search";
+import { HowItWorks } from "@/components/(public)/home/how-it-works";
 import { TrendingProducts } from "@/components/(public)/home/trending-products";
 import { WhyChoosePixelMart } from "@/components/(public)/home/why-choose-pixelmart";
+import LoadCustomerReviews from "@/components/(public)/home/customer-reviews-main";
+import { Suspense } from "react";
+import { CustomerReviewsSkeleton } from "@/components/(public)/home/customer-review-skeleton";
 
 export default function Home() {
   return (
@@ -37,7 +40,10 @@ export default function Home() {
 
           <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-xl border border-border bg-card p-6 transition-all hover:bg-muted hover:shadow-lg">
-              <Search className="mx-auto mb-3 size-6 text-primary" aria-hidden="true" />
+              <Search
+                className="mx-auto mb-3 size-6 text-primary"
+                aria-hidden="true"
+              />
               <h3 className="mb-2 font-medium">Curated Selection</h3>
               <p className="text-sm text-muted-foreground">
                 Only approved, high-quality digital assets
@@ -45,7 +51,10 @@ export default function Home() {
             </div>
 
             <div className="rounded-xl border border-border bg-card p-6 transition-all hover:bg-muted hover:shadow-lg">
-              <LayoutGrid className="mx-auto mb-3 size-6 text-primary" aria-hidden="true" />
+              <LayoutGrid
+                className="mx-auto mb-3 size-6 text-primary"
+                aria-hidden="true"
+              />
               <h3 className="mb-2 font-medium">Verified Quality</h3>
               <p className="text-sm text-muted-foreground">
                 Every product reviewed and approved
@@ -53,7 +62,10 @@ export default function Home() {
             </div>
 
             <div className="rounded-xl border border-border bg-card p-6 transition-all hover:bg-muted hover:shadow-lg">
-              <ShieldCheck className="mx-auto mb-3 size-6 text-primary" aria-hidden="true" />
+              <ShieldCheck
+                className="mx-auto mb-3 size-6 text-primary"
+                aria-hidden="true"
+              />
               <h3 className="mb-2 font-medium">Secure Downloads</h3>
               <p className="text-sm text-muted-foreground">
                 Protected, private file delivery
@@ -65,7 +77,10 @@ export default function Home() {
 
       <TrendingProducts />
       <WhyChoosePixelMart />
-      <CustomerReviews />
+      <HowItWorks />
+      <Suspense fallback={<CustomerReviewsSkeleton />}>
+        <LoadCustomerReviews />
+      </Suspense>
     </>
   );
 }
