@@ -134,7 +134,7 @@ export async function PurchaseDetail({ id }: PurchaseDetailProps) {
         <TransactionDetails payment={details.payment} />
       </div>
 
-      <DownloadSection />
+      <DownloadSection orderId={details.orderId} />
 
       <ReviewSection
         orderId={details.orderId}

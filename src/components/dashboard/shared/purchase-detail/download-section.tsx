@@ -1,8 +1,75 @@
-import { Download, Lock } from "lucide-react";
+"use client";
 
+import { useState } from "react";
+import { Download, Loader2 } from "lucide-react";
+
+import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
+import { Spinner } from "@/components/ui/spinner";
 
-export function DownloadSection() {
+type DownloadSectionProps = {
+  orderId: string;
+};
+
+type DownloadApiResponse = {
+  success?: boolean;
+  message?: string;
+  data?: {
+    url?: string;
+  };
+};
+
+export function DownloadSection({ orderId }: DownloadSectionProps) {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  async function startDownload() {
+    setIsDownloading(true);
+    try {
+      const token = await getJwtTokenInClient();
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/downloads`,
+        token,
+        "POST",
+        { orderId },
+      );
+      const result = (await res
+        .json()
+        .catch(() => null)) as DownloadApiResponse | null;
+
+      const downloadUrl = result?.data?.url;
+      if (!res.ok || !result?.success || !downloadUrl) {
+        toast.add({
+          type: "error",
+          description: result?.message || "Failed to start download.",
+        });
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      toast.add({
+        type: "success",
+        description: "Download will be start soon",
+      });
+    } catch (error) {
+      console.error("Failed to start download:", error);
+      toast.add({
+        type: "error",
+        description: "Failed to start download.",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  }
+
   return (
     <section
       aria-labelledby="download-heading"
@@ -21,7 +88,7 @@ export function DownloadSection() {
               Download files
             </h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              Your secure download will be available here soon.
+              Download your purchased files securely.
             </p>
           </div>
         </div>
@@ -29,18 +96,18 @@ export function DownloadSection() {
         <Button
           type="button"
           size="lg"
-          disabled
+          onClick={startDownload}
+          disabled={isDownloading}
           className="h-10 rounded-xl px-4 font-semibold"
         >
-          <Download aria-hidden="true" />
+          {isDownloading ? (
+            <Spinner className="" aria-hidden="true" />
+          ) : (
+            <Download aria-hidden="true" />
+          )}
           Download
         </Button>
       </div>
-
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-        Download is not active yet.
-      </p>
     </section>
   );
 }
