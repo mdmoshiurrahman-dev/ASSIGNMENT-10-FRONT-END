@@ -7,61 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { cn } from "@/lib/cn";
 
 import type { ProductDetailReview } from "./product-detail-types";
-import { formatShortDate } from "./product-detail-utils";
+import { formatShortDate, getReviewSummary } from "./product-detail-utils";
 
 const REVIEWS_PER_PAGE = 6;
 
-type PaginationRangeItem = number | "ellipsis";
-
 type ProductDetailReviewsProps = {
-  averageRating: number;
-  reviewCount: number;
   reviews: ProductDetailReview[];
 };
-
-function getPaginationRange(
-  currentPage: number,
-  totalPages: number,
-): PaginationRangeItem[] {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  if (currentPage <= 4) {
-    return [1, 2, 3, 4, 5, "ellipsis", totalPages];
-  }
-
-  if (currentPage >= totalPages - 3) {
-    return [
-      1,
-      "ellipsis",
-      totalPages - 4,
-      totalPages - 3,
-      totalPages - 2,
-      totalPages - 1,
-      totalPages,
-    ];
-  }
-
-  return [
-    1,
-    "ellipsis",
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-    "ellipsis",
-    totalPages,
-  ];
-}
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -113,13 +72,10 @@ function StarRating({
   );
 }
 
-export function ProductDetailReviews({
-  averageRating,
-  reviewCount,
-  reviews,
-}: ProductDetailReviewsProps) {
+export function ProductDetailReviews({ reviews }: ProductDetailReviewsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const { averageRating, reviewCount } = getReviewSummary(reviews);
 
   const totalPages = Math.ceil(reviews.length / REVIEWS_PER_PAGE);
   const activePage = Math.min(
@@ -131,9 +87,6 @@ export function ProductDetailReviews({
     startIndex,
     startIndex + REVIEWS_PER_PAGE,
   );
-  const pageRange = getPaginationRange(activePage, totalPages);
-  const isPreviousDisabled = activePage <= 1;
-  const isNextDisabled = activePage >= totalPages;
   const firstItem = totalPages > 0 ? startIndex + 1 : 0;
   const lastItem = Math.min(startIndex + REVIEWS_PER_PAGE, reviews.length);
 
@@ -209,15 +162,6 @@ export function ProductDetailReviews({
                       <h3 className="text-sm font-semibold">
                         {review.authorName}
                       </h3>
-                      {review.isVerifiedPurchase ? (
-                        <Badge
-                          variant="secondary"
-                          className="h-5 rounded-full px-2 text-[10px] font-medium"
-                        >
-                          <BadgeCheck aria-hidden="true" />
-                          Verified Buyer
-                        </Badge>
-                      ) : null}
                     </div>
                     <time
                       dateTime={review.createdAt}
@@ -256,64 +200,48 @@ export function ProductDetailReviews({
             Showing {firstItem}–{lastItem} of {reviews.length} reviews
           </p>
 
-          <Pagination
-            aria-label="Product reviews pagination"
-            className="mx-0 w-full justify-center sm:w-auto sm:justify-end"
-          >
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  href="#reviews"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    changePage(activePage - 1);
-                  }}
-                  aria-disabled={isPreviousDisabled}
-                  tabIndex={isPreviousDisabled ? -1 : undefined}
-                  className={cn(
-                    isPreviousDisabled && "pointer-events-none opacity-50",
-                  )}
-                />
-              </PaginationItem>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+            <p className="text-xs text-muted-foreground">
+              Page {activePage} of {totalPages}
+            </p>
+            <Pagination
+              aria-label="Product reviews pagination"
+              className="mx-0 w-auto"
+            >
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#reviews"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      changePage(activePage - 1);
+                    }}
+                    aria-disabled={activePage <= 1}
+                    tabIndex={activePage <= 1 ? -1 : undefined}
+                    className={cn(
+                      activePage <= 1 && "pointer-events-none opacity-50",
+                    )}
+                  />
+                </PaginationItem>
 
-              {pageRange.map((item, index) =>
-                item === "ellipsis" ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={item}>
-                    <PaginationLink
-                      href="#reviews"
-                      isActive={item === activePage}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        changePage(item);
-                      }}
-                      aria-label={`Go to reviews page ${item}`}
-                    >
-                      {item}
-                    </PaginationLink>
-                  </PaginationItem>
-                ),
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  href="#reviews"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    changePage(activePage + 1);
-                  }}
-                  aria-disabled={isNextDisabled}
-                  tabIndex={isNextDisabled ? -1 : undefined}
-                  className={cn(
-                    isNextDisabled && "pointer-events-none opacity-50",
-                  )}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+                <PaginationItem>
+                  <PaginationNext
+                    href="#reviews"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      changePage(activePage + 1);
+                    }}
+                    aria-disabled={activePage >= totalPages}
+                    tabIndex={activePage >= totalPages ? -1 : undefined}
+                    className={cn(
+                      activePage >= totalPages &&
+                        "pointer-events-none opacity-50",
+                    )}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
         </div>
       ) : null}
 

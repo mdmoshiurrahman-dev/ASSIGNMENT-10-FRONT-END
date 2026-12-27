@@ -5,9 +5,11 @@ import { ProductDetailError } from "@/components/(public)/explore/product-detail
 import type {
   ProductDetail,
   ProductDetailResponse,
+  ProductDetailReview,
   ProductPaymentStatus,
 } from "@/components/(public)/explore/product-detail-types";
 import { ProductDetailView } from "@/components/(public)/explore/product-detail-view";
+import type { PurchaseReview } from "@/components/dashboard/shared/purchase-detail/types";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 
@@ -19,6 +21,8 @@ type ProductDetailResult =
   | {
       status: "ok";
       product: ProductDetail;
+      reviews: ProductDetailReview[];
+      myReview: PurchaseReview | null;
       whiteList: { status: boolean };
       paymentStatus: ProductPaymentStatus;
     }
@@ -37,7 +41,15 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
     const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/products/${encodeURIComponent(normalizedId)}`;
     const whiteListUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/whiteList/${id}`;
     const paymentStatusUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/orders/payment-status/${encodeURIComponent(normalizedId)}`;
-    const [res, whiteListRes, paymentStatusRes] = await Promise.all([
+    const reviewsUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/reviews/product/${encodeURIComponent(normalizedId)}`;
+    const myReviewUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/reviews/my/${encodeURIComponent(normalizedId)}`;
+    const [
+      res,
+      whiteListRes,
+      paymentStatusRes,
+      reviewsRes,
+      myReviewRes,
+    ] = await Promise.all([
       await fetcher(url, undefined, "GET", undefined, "no-store"),
       await fetcher(
         whiteListUrl,
@@ -48,6 +60,14 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
       ),
       await fetcher(
         paymentStatusUrl,
+        token as string,
+        "GET",
+        undefined,
+        "no-store",
+      ),
+      await fetcher(reviewsUrl, undefined, "GET", undefined, "no-store"),
+      await fetcher(
+        myReviewUrl,
         token as string,
         "GET",
         undefined,
@@ -78,6 +98,20 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
             paidAt: paymentStatusJson.paidAt ?? null,
           }
         : { paid: false, _id: null, paidAt: null };
+    const reviewsJson = (await reviewsRes.json().catch(() => null)) as {
+      success?: boolean;
+      data?: ProductDetailReview[];
+    } | null;
+    const reviews =
+      reviewsRes.ok && reviewsJson?.success && Array.isArray(reviewsJson.data)
+        ? reviewsJson.data
+        : [];
+    const myReviewJson = (await myReviewRes.json().catch(() => null)) as {
+      success?: boolean;
+      data?: PurchaseReview | null;
+    } | null;
+    const myReview =
+      myReviewRes.ok && myReviewJson?.success ? (myReviewJson.data ?? null) : null;
     if (!json?.success || !json.data) {
       return {
         status: "error",
@@ -87,6 +121,8 @@ async function getProductDetail(id: string): Promise<ProductDetailResult> {
     return {
       status: "ok",
       product: json.data,
+      reviews,
+      myReview,
       whiteList,
       paymentStatus,
     };
@@ -123,6 +159,8 @@ export default async function ExploreProductDetailPage({
       whiteList={result.whiteList}
       product={result.product}
       paymentStatus={result.paymentStatus}
+      reviews={result.reviews}
+      myReview={result.myReview}
     />
   );
 }

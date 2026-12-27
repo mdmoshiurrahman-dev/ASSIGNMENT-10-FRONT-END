@@ -1,8 +1,21 @@
 import { getEffectivePrice } from "@/lib/product-price";
 
-import type { ProductDetail } from "./product-detail-types";
+import type { ProductDetail, ProductDetailReview } from "./product-detail-types";
 
 export { getEffectivePrice };
+
+export function getReviewSummary(reviews: ProductDetailReview[]) {
+  if (reviews.length === 0) {
+    return { averageRating: 0, reviewCount: 0 };
+  }
+
+  const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+
+  return {
+    averageRating: totalRating / reviews.length,
+    reviewCount: reviews.length,
+  };
+}
 
 export function formatPrice(amount: number) {
   return `৳${amount.toLocaleString("en-US", {

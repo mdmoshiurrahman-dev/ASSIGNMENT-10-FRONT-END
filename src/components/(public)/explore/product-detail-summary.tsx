@@ -1,11 +1,13 @@
-import { CalendarDays, FileArchive, HardDrive, Star, Tag } from "lucide-react";
+import { CalendarDays, FileArchive, HardDrive, Tag } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { ProductDetailPurchaseActions } from "./product-detail-purchase-actions";
+import { ProductDetailRating } from "./product-detail-rating";
 import type {
   ProductDetail,
+  ProductDetailReview,
   ProductPaymentStatus,
 } from "./product-detail-types";
 import {
@@ -17,6 +19,7 @@ import {
 
 type ProductDetailSummaryProps = {
   product: ProductDetail;
+  reviews: ProductDetailReview[];
   discountPercent: number | null;
   whiteList: { status: boolean };
   paymentStatus: ProductPaymentStatus;
@@ -26,6 +29,7 @@ export function ProductDetailSummary({
   whiteList,
   paymentStatus,
   product,
+  reviews,
   discountPercent,
 }: ProductDetailSummaryProps) {
   const effectivePrice = getEffectivePrice(product);
@@ -50,18 +54,7 @@ export function ProductDetailSummary({
             </h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <Star
-                  className="size-4 fill-amber-400 text-amber-400"
-                  aria-hidden="true"
-                />
-                <span className="font-semibold">
-                  {product.averageRating.toFixed(1)}
-                </span>
-                <span className="text-muted-foreground">
-                  ({product.reviewCount} reviews)
-                </span>
-              </span>
+              <ProductDetailRating reviews={reviews} />
               <span className="text-border" aria-hidden="true">
                 •
               </span>

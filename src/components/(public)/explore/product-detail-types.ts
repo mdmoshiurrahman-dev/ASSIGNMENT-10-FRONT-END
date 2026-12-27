@@ -4,7 +4,6 @@ export type ProductDetailReview = {
   rating: number;
   comment: string;
   createdAt: string;
-  isVerifiedPurchase: boolean;
 };
 
 export type ProductDetail = {
@@ -18,13 +17,10 @@ export type ProductDetail = {
   regularPrice: number;
   discountPrice: number | null;
   sellerName: string;
-  averageRating: number;
-  reviewCount: number;
   tags: string[];
   fileType: string;
   fileSize: number;
   updatedAt: string;
-  reviews: ProductDetailReview[];
 };
 
 export type ProductDetailResponse = {
