@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/select";
 
 import type { ExploreSort as ExploreSortValue } from "./types";
+import { useExploreQuery } from "./use-explore-query";
 
 type ExploreSortProps = {
   value: ExploreSortValue;
-  onChange: (value: ExploreSortValue) => void;
 };
 
 const SORT_OPTIONS: { value: ExploreSortValue; label: string }[] = [
@@ -26,7 +26,9 @@ const SORT_ITEMS = Object.fromEntries(
   SORT_OPTIONS.map((option) => [option.value, option.label]),
 );
 
-export function ExploreSort({ value, onChange }: ExploreSortProps) {
+export function ExploreSort({ value }: ExploreSortProps) {
+  const { setQuery } = useExploreQuery();
+
   return (
     <div className="flex items-center gap-2">
       <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
@@ -37,7 +39,11 @@ export function ExploreSort({ value, onChange }: ExploreSortProps) {
         value={value}
         onValueChange={(next) => {
           const option = SORT_OPTIONS.find((item) => item.value === next);
-          if (option) onChange(option.value);
+          if (option) {
+            setQuery({
+              sort: option.value === "recent" ? null : option.value,
+            });
+          }
         }}
       >
         <SelectTrigger

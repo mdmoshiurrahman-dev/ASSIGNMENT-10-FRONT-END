@@ -3,21 +3,17 @@
 import { X } from "lucide-react";
 
 import type { ExploreState } from "./types";
+import { useExploreQuery } from "./use-explore-query";
 
 type ExploreActiveFiltersProps = {
   filters: Pick<
     ExploreState,
     "search" | "category" | "minPrice" | "maxPrice" | "rating" | "fileType"
   >;
-  onChange: (patch: Partial<ExploreState>) => void;
-  onClear: () => void;
 };
 
-export function ExploreActiveFilters({
-  filters,
-  onChange,
-  onClear,
-}: ExploreActiveFiltersProps) {
+export function ExploreActiveFilters({ filters }: ExploreActiveFiltersProps) {
+  const { setQuery: onChange, clearFilters: onClear } = useExploreQuery();
   const chips: { key: string; label: string; onRemove: () => void }[] = [];
 
   if (filters.search.trim()) {

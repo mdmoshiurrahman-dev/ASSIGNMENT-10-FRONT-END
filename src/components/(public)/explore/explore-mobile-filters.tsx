@@ -16,6 +16,7 @@ import {
 
 import { ExploreFilterFields } from "./explore-filters";
 import type { ExploreState } from "./types";
+import { useExploreQuery } from "./use-explore-query";
 
 type ExploreMobileFiltersProps = {
   filters: Pick<
@@ -27,8 +28,6 @@ type ExploreMobileFiltersProps = {
   activeCount: number;
   resultCount: number;
   hasActiveFilters: boolean;
-  onChange: (patch: Partial<ExploreState>) => void;
-  onClear: () => void;
 };
 
 export function ExploreMobileFilters({
@@ -38,9 +37,9 @@ export function ExploreMobileFilters({
   activeCount,
   resultCount,
   hasActiveFilters,
-  onChange,
-  onClear,
 }: ExploreMobileFiltersProps) {
+  const { setQuery, clearFilters } = useExploreQuery();
+
   return (
     <Sheet>
       <SheetTrigger
@@ -78,7 +77,7 @@ export function ExploreMobileFilters({
             filters={filters}
             categories={categories}
             fileTypes={fileTypes}
-            onChange={onChange}
+            onChange={(patch) => setQuery(patch)}
             idPrefix="mobile-filter"
           />
         </div>
@@ -87,7 +86,7 @@ export function ExploreMobileFilters({
           <Button
             type="button"
             variant="outline"
-            onClick={onClear}
+            onClick={clearFilters}
             disabled={!hasActiveFilters}
           >
             Clear filters

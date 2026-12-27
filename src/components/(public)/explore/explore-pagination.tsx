@@ -4,18 +4,24 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
+import { useExploreQuery } from "./use-explore-query";
+
 type ExplorePaginationProps = {
   page: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
 };
 
 export function ExplorePagination({
   page,
   totalPages,
-  onPageChange,
 }: ExplorePaginationProps) {
+  const { setQuery } = useExploreQuery();
+
   if (totalPages <= 1) return null;
+
+  function onPageChange(nextPage: number) {
+    setQuery({ page: nextPage });
+  }
 
   return (
     <nav

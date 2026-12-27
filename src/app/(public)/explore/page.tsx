@@ -1,7 +1,5 @@
-"use client";
-
-import { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Search } from "lucide-react";
 
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { ExploreActiveFilters } from "@/components/(public)/explore/explore-active-filters";
@@ -19,42 +17,53 @@ import type {
   ExploreState,
 } from "@/components/(public)/explore/types";
 import { PRODUCT_CATEGORIES } from "@/components/dashboard/seller/const_data/product-categories";
-import { DEFAULT_STATE, FILE_TYPE_OPTIONS, PAGE_SIZE, SORT_VALUES } from "@/components/(public)/explore/const_data";
+import {
+  FILE_TYPE_OPTIONS,
+  PAGE_SIZE,
+  SORT_VALUES,
+} from "@/components/(public)/explore/const_data";
+import { Button } from "@/components/ui/button";
 
+type RawSearchParams = Record<string, string | string[] | undefined>;
 
+type ExplorePageProps = {
+  searchParams: Promise<RawSearchParams>;
+};
 
-type SearchParamsReader = { get: (name: string) => string | null };
+type ExploreProductsResult =
+  | {
+      status: "ok";
+      products: ExploreProduct[];
+      meta: ExploreProductsMeta;
+    }
+  | { status: "error"; message: string };
 
-function readState(params: SearchParamsReader): ExploreState {
-  const sortValue = params.get("sort") as ExploreSortValue | null;
-  const pageValue = Number(params.get("page") ?? "1");
+const EMPTY_META: ExploreProductsMeta = {
+  totalCount: 0,
+  currentPage: 1,
+  totalPages: 0,
+  pageSize: PAGE_SIZE,
+};
 
-  return {
-    search: params.get("search") ?? "",
-    category: params.get("category") ?? "",
-    minPrice: params.get("minPrice") ?? "",
-    maxPrice: params.get("maxPrice") ?? "",
-    rating: params.get("rating") ?? "",
-    fileType: params.get("fileType") ?? "",
-    sort:
-      sortValue && SORT_VALUES.includes(sortValue) ? sortValue : "recent",
-    page: Number.isFinite(pageValue) && pageValue > 0 ? Math.floor(pageValue) : 1,
-  };
+function getParam(params: RawSearchParams, key: string) {
+  const value = params[key];
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
 
-function buildQuery(state: ExploreState) {
-  const params = new URLSearchParams();
+function readState(params: RawSearchParams): ExploreState {
+  const sort = getParam(params, "sort") as ExploreSortValue;
+  const page = Number(getParam(params, "page") || "1");
 
-  if (state.search.trim()) params.set("search", state.search.trim());
-  if (state.category) params.set("category", state.category);
-  if (state.minPrice) params.set("minPrice", state.minPrice);
-  if (state.maxPrice) params.set("maxPrice", state.maxPrice);
-  if (state.rating) params.set("rating", state.rating);
-  if (state.fileType) params.set("fileType", state.fileType);
-  if (state.sort !== "recent") params.set("sort", state.sort);
-  if (state.page > 1) params.set("page", String(state.page));
-
-  return params.toString();
+  return {
+    search: getParam(params, "search"),
+    category: getParam(params, "category"),
+    minPrice: getParam(params, "minPrice"),
+    maxPrice: getParam(params, "maxPrice"),
+    rating: getParam(params, "rating"),
+    fileType: getParam(params, "fileType"),
+    sort: SORT_VALUES.includes(sort) ? sort : "recent",
+    page: Number.isFinite(page) && page > 0 ? Math.floor(page) : 1,
+  };
 }
 
 function buildApiQuery(state: ExploreState) {
@@ -71,76 +80,44 @@ function buildApiQuery(state: ExploreState) {
   return params.toString();
 }
 
-function ExploreContent() {
-  const searchParams = useSearchParams();
-  const [state, setState] = useState<ExploreState>(() => readState(searchParams));
-  const lastQueryRef = useRef(searchParams.toString());
-  const [products, setProducts] = useState<ExploreProduct[]>([]);
-  const [meta, setMeta] = useState<ExploreProductsMeta>({
-    totalCount: 0,
-    currentPage: 1,
-    totalPages: 0,
-    pageSize: PAGE_SIZE,
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+async function getExploreProducts(
+  state: ExploreState,
+): Promise<ExploreProductsResult> {
+  const query = buildApiQuery(state);
+  const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/products${
+    query ? `?${query}` : ""
+  }`;
 
-  // Keep the current filters shareable in the URL.
-  useEffect(() => {
-    const query = buildQuery(state);
-    lastQueryRef.current = query;
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
 
-    if (window.location.search.slice(1) !== query) {
-      window.history.replaceState(
-        null,
-        "",
-        query ? `/explore?${query}` : "/explore",
-      );
+    const json = (await res.json()) as ExploreProductsResponse;
+    if (!json?.success || !Array.isArray(json.data) || !json.meta) {
+      throw new Error("Invalid products response");
     }
-  }, [state]);
 
-  // Pick up external URL changes (back/forward, links to /explore).
-  useEffect(() => {
-    const query = searchParams.toString();
-    if (query !== lastQueryRef.current) {
-      lastQueryRef.current = query;
-      setState(readState(searchParams));
-    }
-  }, [searchParams]);
+    return {
+      status: "ok",
+      products: json.data,
+      meta: json.meta,
+    };
+  } catch (error) {
+    console.error("Failed to load products:", error);
+    return {
+      status: "error",
+      message: "Failed to load products. Please try again.",
+    };
+  }
+}
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const query = buildApiQuery(state);
-    const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/products${
-      query ? `?${query}` : ""
-    }`;
+export default async function ExplorePage({ searchParams }: ExplorePageProps) {
+  const params = await searchParams;
+  const state = readState(params);
+  const result = await getExploreProducts(state);
 
-    fetch(url, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error("Request failed");
-        return res.json() as Promise<ExploreProductsResponse>;
-      })
-      .then((response) => {
-        setProducts(response.data);
-        setMeta(response.meta);
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setProducts([]);
-        setMeta({
-          totalCount: 0,
-          currentPage: 1,
-          totalPages: 0,
-          pageSize: PAGE_SIZE,
-        });
-        setError("Failed to load products. Please try again.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [state]);
+  const products = result.status === "ok" ? result.products : [];
+  const meta = result.status === "ok" ? result.meta : EMPTY_META;
 
   const totalCount = meta.totalCount;
   const totalPages = meta.totalPages;
@@ -161,25 +138,16 @@ function ExploreContent() {
     state.fileType,
   ].filter(Boolean).length;
 
-  const hasActiveFilters = Boolean(
-    state.search.trim() || activeFilterCount,
-  );
+  const hasActiveFilters = Boolean(state.search.trim() || activeFilterCount);
 
   const firstItem =
     totalCount === 0 ? 0 : (currentPage - 1) * meta.pageSize + 1;
   const lastItem = Math.min(currentPage * meta.pageSize, totalCount);
 
-  function updateFilters(patch: Partial<ExploreState>) {
-    setState((previous) => ({ ...previous, ...patch, page: 1 }));
-  }
-
-  function clearFilters() {
-    setState((previous) => ({ ...DEFAULT_STATE, sort: previous.sort }));
-  }
-
-  function changePage(page: number) {
-    setState((previous) => ({ ...previous, page }));
-  }
+  const clearFiltersHref =
+    state.sort === "recent"
+      ? "/explore"
+      : `/explore?sort=${encodeURIComponent(state.sort)}`;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -195,10 +163,7 @@ function ExploreContent() {
           kits, graphics, e-books, and more.
         </p>
         <div className="mt-5 max-w-2xl">
-          <ExploreSearch
-            value={state.search}
-            onChange={(search) => updateFilters({ search })}
-          />
+          <ExploreSearch value={state.search} />
         </div>
       </section>
 
@@ -209,16 +174,14 @@ function ExploreContent() {
             categories={[...PRODUCT_CATEGORIES]}
             fileTypes={FILE_TYPE_OPTIONS}
             hasActiveFilters={hasActiveFilters}
-            onChange={updateFilters}
-            onClear={clearFilters}
           />
         </div>
 
         <section aria-label="Product results" className="min-w-0">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
-              {isLoading
-                ? "Loading products..."
+              {result.status === "error"
+                ? "Failed to load products"
                 : totalCount === 0
                   ? "No products found"
                   : `Showing ${firstItem}–${lastItem} of ${totalCount} products`}
@@ -231,76 +194,50 @@ function ExploreContent() {
                 activeCount={activeFilterCount}
                 resultCount={totalCount}
                 hasActiveFilters={hasActiveFilters}
-                onChange={updateFilters}
-                onClear={clearFilters}
               />
-              <ExploreSort
-                value={state.sort}
-                onChange={(sort) => updateFilters({ sort })}
-              />
+              <ExploreSort value={state.sort} />
             </div>
           </div>
 
           <ExploreActiveFilters
             filters={{ search: state.search, ...filterValues }}
-            onChange={updateFilters}
-            onClear={clearFilters}
           />
 
-          {error ? (
+          {result.status === "error" ? (
             <div className="rounded-2xl border border-dashed bg-card/50 px-6 py-20 text-center text-sm text-muted-foreground">
-              {error}
+              {result.message}
             </div>
-          ) : isLoading ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-80 animate-pulse rounded-2xl bg-muted"
-                />
-              ))}
+          ) : products.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card/50 px-6 py-20 text-center">
+              <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Search className="size-5" aria-hidden="true" />
+              </span>
+              <h2 className="text-lg font-semibold">No products found</h2>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Try adjusting your search or filters to find more digital
+                assets.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href={clearFiltersHref} />}
+                className="mt-5"
+              >
+                Clear filters
+              </Button>
             </div>
           ) : (
             <>
-              <ProductGrid
-                products={products}
-                onClearFilters={clearFilters}
-              />
+              <ProductGrid products={products} />
               <ExplorePagination
                 page={currentPage}
                 totalPages={totalPages}
-                onPageChange={changePage}
               />
             </>
           )}
         </section>
       </div>
     </div>
-  );
-}
-
-export default function ExplorePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="h-9 w-64 animate-pulse rounded-lg bg-muted" />
-          <div className="mt-5 h-11 max-w-2xl animate-pulse rounded-xl bg-muted" />
-          <div className="mt-8 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-            <div className="h-80 animate-pulse rounded-xl bg-muted" />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-80 animate-pulse rounded-2xl bg-muted"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      }
-    >
-      <ExploreContent />
-    </Suspense>
   );
 }

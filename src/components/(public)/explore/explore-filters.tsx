@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 
 import type { ExploreState } from "./types";
+import { useExploreQuery } from "./use-explore-query";
 
 type ExploreFilterFieldsProps = {
   filters: Pick<
@@ -31,9 +32,14 @@ type ExploreFilterFieldsProps = {
   idPrefix?: string;
 };
 
-type ExploreFiltersProps = ExploreFilterFieldsProps & {
+type ExploreFiltersProps = {
+  filters: Pick<
+    ExploreState,
+    "category" | "minPrice" | "maxPrice" | "rating" | "fileType"
+  >;
+  categories: string[];
+  fileTypes: string[];
   hasActiveFilters: boolean;
-  onClear: () => void;
 };
 
 const RATING_OPTIONS = [
@@ -199,9 +205,9 @@ export function ExploreFilters({
   categories,
   fileTypes,
   hasActiveFilters,
-  onChange,
-  onClear,
 }: ExploreFiltersProps) {
+  const { setQuery, clearFilters } = useExploreQuery();
+
   return (
     <Card className="h-fit lg:sticky lg:top-24">
       <CardHeader className="pb-1">
@@ -216,14 +222,14 @@ export function ExploreFilters({
           filters={filters}
           categories={categories}
           fileTypes={fileTypes}
-          onChange={onChange}
+          onChange={(patch) => setQuery(patch)}
         />
 
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={onClear}
+          onClick={clearFilters}
           disabled={!hasActiveFilters}
           className="w-full"
         >
