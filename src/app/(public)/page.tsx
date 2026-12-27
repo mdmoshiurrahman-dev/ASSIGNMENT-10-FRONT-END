@@ -1,5 +1,6 @@
 import { Search, ShieldCheck, LayoutGrid } from "lucide-react";
 
+import { CustomerReviews } from "@/components/(public)/home/customer-reviews";
 import { HeroSearch } from "@/components/(public)/home/hero-search";
 import { TrendingProducts } from "@/components/(public)/home/trending-products";
 import { WhyChoosePixelMart } from "@/components/(public)/home/why-choose-pixelmart";
@@ -64,6 +65,7 @@ export default function Home() {
 
       <TrendingProducts />
       <WhyChoosePixelMart />
+      <CustomerReviews />
     </>
   );
 }
