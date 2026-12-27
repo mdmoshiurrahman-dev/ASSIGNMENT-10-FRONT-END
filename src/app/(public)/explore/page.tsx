@@ -73,6 +73,7 @@ function buildApiQuery(state: ExploreState) {
   if (state.category) params.set("category", state.category);
   if (state.minPrice) params.set("minPrice", state.minPrice);
   if (state.maxPrice) params.set("maxPrice", state.maxPrice);
+  if (state.rating) params.set("rating", state.rating);
   if (state.fileType) params.set("fileType", state.fileType);
   if (state.sort !== "recent") params.set("sort", state.sort);
   if (state.page > 1) params.set("page", String(state.page));
