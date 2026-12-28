@@ -33,11 +33,7 @@ export function ProductDetailHeader({ product }: ProductDetailHeaderProps) {
           </div>
         </div>
 
-        <ProductDetailActions
-          productId={product._id}
-          productTitle={product.title}
-          status={product.status}
-        />
+        <ProductDetailActions productId={product._id} status={product.status} />
       </CardContent>
     </Card>
   );

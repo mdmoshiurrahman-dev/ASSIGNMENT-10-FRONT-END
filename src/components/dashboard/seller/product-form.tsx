@@ -68,23 +68,29 @@ const MAX_FULL_DESCRIPTION = 5000;
 type FileFieldName = "thumbnail" | "previewImages" | "digitalFile";
 type FileErrors = Partial<Record<FileFieldName, string>>;
 
-function getDefaultValues(): ProductFormValues {
+function getDefaultValues(
+  initialValues?: Partial<ProductFormValues>,
+): ProductFormValues {
   return {
-    title: "",
-    category: "",
-    shortDescription: "",
-    fullDescription: "",
-    regularPrice: "",
-    discountPrice: "",
-    tags: [],
+    title: initialValues?.title ?? "",
+    category: initialValues?.category ?? "",
+    shortDescription: initialValues?.shortDescription ?? "",
+    fullDescription: initialValues?.fullDescription ?? "",
+    regularPrice: initialValues?.regularPrice ?? "",
+    discountPrice: initialValues?.discountPrice ?? "",
+    tags: initialValues?.tags ?? [],
   };
 }
 
 type ProductFormProps = {
   mode?: ProductFormMode;
+  defaultValues?: Partial<ProductFormValues>;
 };
 
-export function ProductForm({ mode = "create" }: ProductFormProps) {
+export function ProductForm({
+  mode = "create",
+  defaultValues,
+}: ProductFormProps) {
   const isUpdate = mode === "update";
 
   // File fields live in state. They are checked without zod on submit.
@@ -103,7 +109,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
     formState: { errors },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: getDefaultValues(),
+    defaultValues: getDefaultValues(defaultValues),
   });
 
   const shortDescription = watch("shortDescription");
@@ -162,7 +168,7 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
   }
 
   function handleReset() {
-    reset(getDefaultValues());
+    reset(getDefaultValues(defaultValues));
     setThumbnail(null);
     setPreviewImages([]);
     setDigitalFile(null);
@@ -206,6 +212,15 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
   }
 
   async function handleValidSubmit(values: ProductFormValues) {
+    if (isUpdate) {
+      toast.add({
+        type: "info",
+        title: "Update not ready yet",
+        description: "The update API is not connected yet.",
+      });
+      return;
+    }
+
     const nextErrors = validateFiles();
     if (Object.keys(nextErrors).length > 0) {
       setFileErrors(nextErrors);
@@ -387,61 +402,63 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
       </Card>
 
       {/* Section 2: Images */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Images</CardTitle>
-          <CardDescription>
-            Images show on product cards, the cart, and the product gallery.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field data-invalid={!!fileErrors.thumbnail}>
-              <FieldLabel htmlFor="thumbnail">Thumbnail *</FieldLabel>
-              <FieldDescription>
-                1 image, {formatFileSize(MAX_THUMBNAIL_BYTES)} or less. This
-                image shows on product cards and in the cart.
-              </FieldDescription>
-              <ImagePreviewField
-                id="thumbnail"
-                files={thumbnail ? [thumbnail] : []}
-                maxFiles={1}
-                maxBytes={MAX_THUMBNAIL_BYTES}
-                rejectionError={fileErrors.thumbnail}
-                onAdd={handleThumbnailAdd}
-                onRemove={handleThumbnailRemove}
-                onReject={(message) => setFileError("thumbnail", message)}
-              />
-            </Field>
+      {!isUpdate && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Images</CardTitle>
+            <CardDescription>
+              Images show on product cards, the cart, and the product gallery.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup>
+              <Field data-invalid={!!fileErrors.thumbnail}>
+                <FieldLabel htmlFor="thumbnail">Thumbnail *</FieldLabel>
+                <FieldDescription>
+                  1 image, {formatFileSize(MAX_THUMBNAIL_BYTES)} or less. This
+                  image shows on product cards and in the cart.
+                </FieldDescription>
+                <ImagePreviewField
+                  id="thumbnail"
+                  files={thumbnail ? [thumbnail] : []}
+                  maxFiles={1}
+                  maxBytes={MAX_THUMBNAIL_BYTES}
+                  rejectionError={fileErrors.thumbnail}
+                  onAdd={handleThumbnailAdd}
+                  onRemove={handleThumbnailRemove}
+                  onReject={(message) => setFileError("thumbnail", message)}
+                />
+              </Field>
 
-            <Field data-invalid={!!fileErrors.previewImages}>
-              <div className="flex items-center justify-between gap-3">
-                <FieldLabel htmlFor="previewImages">
-                  Preview Images *
-                </FieldLabel>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {previewImages.length} / {MAX_PREVIEW_IMAGES}
-                </span>
-              </div>
-              <FieldDescription>
-                1 to {MAX_PREVIEW_IMAGES} images,{" "}
-                {formatFileSize(MAX_PREVIEW_IMAGE_BYTES)} each or less. These
-                images show in the product gallery.
-              </FieldDescription>
-              <ImagePreviewField
-                id="previewImages"
-                files={previewImages}
-                maxFiles={MAX_PREVIEW_IMAGES}
-                maxBytes={MAX_PREVIEW_IMAGE_BYTES}
-                rejectionError={fileErrors.previewImages}
-                onAdd={handlePreviewAdd}
-                onRemove={handlePreviewRemove}
-                onReject={(message) => setFileError("previewImages", message)}
-              />
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+              <Field data-invalid={!!fileErrors.previewImages}>
+                <div className="flex items-center justify-between gap-3">
+                  <FieldLabel htmlFor="previewImages">
+                    Preview Images *
+                  </FieldLabel>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {previewImages.length} / {MAX_PREVIEW_IMAGES}
+                  </span>
+                </div>
+                <FieldDescription>
+                  1 to {MAX_PREVIEW_IMAGES} images,{" "}
+                  {formatFileSize(MAX_PREVIEW_IMAGE_BYTES)} each or less. These
+                  images show in the product gallery.
+                </FieldDescription>
+                <ImagePreviewField
+                  id="previewImages"
+                  files={previewImages}
+                  maxFiles={MAX_PREVIEW_IMAGES}
+                  maxBytes={MAX_PREVIEW_IMAGE_BYTES}
+                  rejectionError={fileErrors.previewImages}
+                  onAdd={handlePreviewAdd}
+                  onRemove={handlePreviewRemove}
+                  onReject={(message) => setFileError("previewImages", message)}
+                />
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Section 3: Pricing and Tags */}
       <Card>
@@ -508,34 +525,36 @@ export function ProductForm({ mode = "create" }: ProductFormProps) {
       </Card>
 
       {/* Section 4: Digital File */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Digital File</CardTitle>
-          <CardDescription>
-            This is the private file the buyer downloads after purchase.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field data-invalid={!!fileErrors.digitalFile}>
-              <FieldLabel htmlFor="digitalFile">Digital File *</FieldLabel>
-              <FieldDescription>
-                Any type except image, video, and audio. Max{" "}
-                {formatFileSize(MAX_DIGITAL_FILE_BYTES)}. The file is private.
-                Upload comes later.
-              </FieldDescription>
-              <FileField
-                id="digitalFile"
-                file={digitalFile}
-                rejectionError={fileErrors.digitalFile}
-                onAdd={handleDigitalFileAdd}
-                onRemove={handleDigitalFileRemove}
-                onReject={(message) => setFileError("digitalFile", message)}
-              />
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      {!isUpdate && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Digital File</CardTitle>
+            <CardDescription>
+              This is the private file the buyer downloads after purchase.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup>
+              <Field data-invalid={!!fileErrors.digitalFile}>
+                <FieldLabel htmlFor="digitalFile">Digital File *</FieldLabel>
+                <FieldDescription>
+                  Any type except image, video, and audio. Max{" "}
+                  {formatFileSize(MAX_DIGITAL_FILE_BYTES)}. The file is private.
+                  Upload comes later.
+                </FieldDescription>
+                <FileField
+                  id="digitalFile"
+                  file={digitalFile}
+                  rejectionError={fileErrors.digitalFile}
+                  onAdd={handleDigitalFileAdd}
+                  onRemove={handleDigitalFileRemove}
+                  onReject={(message) => setFileError("digitalFile", message)}
+                />
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      )}
       <div className="flex flex-col gap-2">
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button
