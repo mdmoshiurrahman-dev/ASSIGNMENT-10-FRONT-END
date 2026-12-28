@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import {
@@ -15,8 +16,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 
+import { deleteSellerProduct } from "./product-delete-api";
 import type { SellerProductDetail } from "./types";
 
 type ProductDangerZoneProps = {
@@ -24,22 +27,63 @@ type ProductDangerZoneProps = {
 };
 
 export function ProductDangerZone({ product }: ProductDangerZoneProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [confirmTitle, setConfirmTitle] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
   const hasSales = product.totalSales > 0;
+  const isTitleMatch =
+    confirmTitle.trim() === product.title.trim().toUpperCase();
+
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setConfirmTitle("");
+    }
+  }
 
   const deletionExplanation = hasSales
     ? `This product has ${product.totalSales} paid ${
         product.totalSales === 1 ? "order" : "orders"
-      }. Deleting it will hide it from the marketplace and your active product list, while existing buyers keep access to their purchases and downloads.`
-    : "This product has no paid orders. Deleting it will permanently remove it from your account.";
+      }. Deleting it will hide it from the marketplace and your product list. Existing buyers keep their purchases and downloads.`
+    : "This product has no paid or pending orders. Deleting it will permanently remove it from your account.";
 
-  function handleConfirmDelete() {
-    setOpen(false);
-    toast.add({
-      type: "info",
-      title: "Delete — coming soon",
-      description: `Deleting “${product.title}” will be available once the delete API is connected.`,
-    });
+  async function handleConfirmDelete() {
+    if (!isTitleMatch || isDeleting) {
+      return;
+    }
+    setIsDeleting(true);
+
+    try {
+      const result = await deleteSellerProduct(product._id);
+
+      if (!result.success) {
+        toast.add({
+          type: "error",
+          title: "Delete failed",
+          description: result.message,
+        });
+        return;
+      }
+
+      toast.add({
+        type: "success",
+        title: "Product deleted",
+        description: result.message,
+      });
+      router.push("/dashboard/seller/products");
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to delete product:", error);
+      toast.add({
+        type: "error",
+        title: "Delete failed",
+        description: "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsDeleting(false);
+      handleOpenChange(false);
+    }
   }
 
   return (
@@ -59,15 +103,16 @@ export function ProductDangerZone({ product }: ProductDangerZoneProps) {
             type="button"
             variant="destructive"
             onClick={() => setOpen(true)}
+            disabled={isDeleting}
             className="h-9 shrink-0 cursor-pointer self-start sm:self-auto"
           >
             <Trash2 data-icon="inline-start" aria-hidden="true" />
-            Delete Product
+            {isDeleting ? "Deleting..." : "Delete Product"}
           </Button>
         </CardContent>
       </Card>
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialog open={open} onOpenChange={handleOpenChange}>
         <AlertDialogContent className="sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this product?</AlertDialogTitle>
@@ -75,20 +120,29 @@ export function ProductDangerZone({ product }: ProductDangerZoneProps) {
               {deletionExplanation}
             </AlertDialogDescription>
           </AlertDialogHeader>
-
-          {hasSales ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Soft-deleted products are completely hidden from your product
-              list and the marketplace. The default deletion label is
-              &ldquo;Deleted by seller&rdquo;.
-            </p>
-          ) : null}
-
+          <div className="flex flex-col gap-2">
+            <label htmlFor="delete-confirm-title" className="text-sm">
+              Type{" "}
+              <span className="font-semibold">
+                {product.title.trim().toUpperCase()}
+              </span>{" "}
+              to confirm
+            </label>
+            <Input
+              id="delete-confirm-title"
+              value={confirmTitle}
+              onChange={(event) => setConfirmTitle(event.target.value)}
+              placeholder={product.title.trim().toUpperCase()}
+              autoComplete="off"
+              className="h-10"
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               type="button"
               variant="destructive"
+              disabled={!isTitleMatch || isDeleting}
               onClick={handleConfirmDelete}
             >
               Delete product

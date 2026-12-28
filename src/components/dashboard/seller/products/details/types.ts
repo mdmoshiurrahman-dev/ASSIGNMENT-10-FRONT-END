@@ -18,6 +18,15 @@ export type SellerProductDetailResponse = {
   data?: SellerProductDetail;
 };
 
+export type DeleteSellerProductResponse = {
+  success?: boolean;
+  message?: string;
+  data?: {
+    mode?: "soft" | "hard";
+    orderCount?: number;
+  };
+};
+
 export type SellerOrderPaymentStatus =
   | "Paid"
   | "Pending"
