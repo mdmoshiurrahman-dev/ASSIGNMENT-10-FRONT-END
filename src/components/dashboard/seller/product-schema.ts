@@ -7,7 +7,6 @@ import {
   MAX_TAGS,
   MIN_TAGS,
 } from "./const_data/product-limits";
-import { PRODUCT_TAGS } from "./const_data/product-tags";
 
 // File type checks used by the image and digital file pickers.
 
@@ -170,13 +169,9 @@ export const productSchema = z
         "Enter a discount price of 0 or more.",
       ),
     tags: z
-      .array(z.string())
+      .array(z.string().trim().min(1, "Tag cannot be empty."))
       .min(MIN_TAGS, "Choose at least 1 tag.")
-      .max(MAX_TAGS, `Choose up to ${MAX_TAGS} tags.`)
-      .refine(
-        (tags) => tags.every((tag) => PRODUCT_TAGS.includes(tag)),
-        "Choose tags from the list.",
-      ),
+      .max(MAX_TAGS, `Choose up to ${MAX_TAGS} tags.`),
   })
   .superRefine((values, ctx) => {
     if (values.discountPrice === "") {

@@ -76,6 +76,7 @@ export default async function EditSellerProductPage({
 
         <ProductForm
           mode="update"
+          productId={product._id}
           defaultValues={{
             title: product.title,
             category: product.category,

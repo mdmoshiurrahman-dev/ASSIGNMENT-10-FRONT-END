@@ -84,11 +84,13 @@ function getDefaultValues(
 
 type ProductFormProps = {
   mode?: ProductFormMode;
+  productId?: string;
   defaultValues?: Partial<ProductFormValues>;
 };
 
 export function ProductForm({
   mode = "create",
+  productId,
   defaultValues,
 }: ProductFormProps) {
   const isUpdate = mode === "update";
@@ -154,7 +156,7 @@ export function ProductForm({
   }
 
   function handleTagsChange(next: string[]) {
-    setValue("tags", next, { shouldDirty: true });
+    setValue("tags", next, { shouldDirty: true, shouldValidate: true });
   }
 
   function handleDigitalFileAdd(file: File) {
@@ -212,15 +214,6 @@ export function ProductForm({
   }
 
   async function handleValidSubmit(values: ProductFormValues) {
-    if (isUpdate) {
-      toast.add({
-        type: "info",
-        title: "Update not ready yet",
-        description: "The update API is not connected yet.",
-      });
-      return;
-    }
-
     const nextErrors = validateFiles();
     if (Object.keys(nextErrors).length > 0) {
       setFileErrors(nextErrors);
@@ -283,17 +276,86 @@ export function ProductForm({
       console.error("Failed to save product:", error);
       toast.add({
         type: "error",
-        title: 'Something is went wrong',
+        title: "Something is went wrong",
         description: "Please try again, if needed please contract us",
       });
     } finally {
       setLoading(false);
     }
   }
+  async function handleUpdateSubmit(values: ProductFormValues) {
+    if (!productId) {
+      toast.add({
+        type: "error",
+        description:
+          "Product id is missing. Go back and open the product again.",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const token = await getJwtTokenInClient();
+      if (!token) {
+        toast.add({
+          type: "error",
+          description: "Your session has expired. Please sign in again.",
+        });
+        return;
+      }
+
+      const updateData = {
+        title: values.title,
+        category: values.category,
+        shortDescription: values.shortDescription,
+        fullDescription: values.fullDescription,
+        regularPrice: Number(values.regularPrice),
+        discountPrice: values.discountPrice
+          ? Number(values.discountPrice)
+          : null,
+        tags: values.tags,
+      };
+
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/products/${encodeURIComponent(productId)}`,
+        token,
+        "PATCH",
+        updateData,
+      );
+      const data = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
+      if (!res.ok || !data?.success) {
+        toast.add({
+          type: "error",
+          description: data?.message || "Failed to update the product.",
+        });
+        return;
+      }
+  console.log(data)
+      toast.add({
+        type: "success",
+        title: "Product updated",
+        description:
+          "Your product will be verify by us. It will take upto 12 hours",
+      });
+    } catch (error) {
+      console.error("Failed to update product:", error);
+      toast.add({
+        type: "error",
+        title: "Something went wrong",
+        description: "Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(handleValidSubmit)}
+      onSubmit={handleSubmit(isUpdate ? handleUpdateSubmit : handleValidSubmit)}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-1">
