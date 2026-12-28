@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,9 +19,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 
-import { deleteSellerProduct } from "./product-delete-api";
-import type { SellerProductDetail } from "./types";
+import type { DeleteSellerProductResponse, SellerProductDetail } from "./types";
 
 type ProductDangerZoneProps = {
   product: SellerProductDetail;
@@ -55,13 +57,33 @@ export function ProductDangerZone({ product }: ProductDangerZoneProps) {
     setIsDeleting(true);
 
     try {
-      const result = await deleteSellerProduct(product._id);
+      const token = await getJwtTokenInClient();
 
-      if (!result.success) {
+      if (!token) {
         toast.add({
           type: "error",
           title: "Delete failed",
-          description: result.message,
+          description: "Your session has expired. Please sign in again.",
+        });
+        return;
+      }
+
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/products/delete`,
+        token,
+        "DELETE",
+        { productId: product._id },
+      );
+
+      const data = (await res.json().catch(() => null)) as
+        | DeleteSellerProductResponse
+        | null;
+
+      if (!res.ok || !data?.success) {
+        toast.add({
+          type: "error",
+          title: "Delete failed",
+          description: data?.message || "Failed to delete product.",
         });
         return;
       }
@@ -69,7 +91,7 @@ export function ProductDangerZone({ product }: ProductDangerZoneProps) {
       toast.add({
         type: "success",
         title: "Product deleted",
-        description: result.message,
+        description: data.message || "Product deleted successfully.",
       });
       router.push("/dashboard/seller/products");
       router.refresh();
