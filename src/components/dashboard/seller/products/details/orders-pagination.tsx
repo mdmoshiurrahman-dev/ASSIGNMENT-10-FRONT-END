@@ -1,0 +1,95 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
+
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+type OrdersPaginationProps = {
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+  pageSize: number;
+};
+
+export function OrdersPagination({
+  currentPage,
+  totalPages,
+  totalCount,
+  pageSize,
+}: OrdersPaginationProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  if (totalPages <= 1 || totalCount <= 0 || pageSize <= 0) {
+    return null;
+  }
+
+  const activePage = Math.min(Math.max(currentPage, 1), totalPages);
+  const isPreviousDisabled = activePage <= 1;
+  const isNextDisabled = activePage >= totalPages;
+  const startItem = (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, totalCount);
+
+  function createPageHref(page: number): string {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (page <= 1) {
+      params.delete("orderPage");
+    } else {
+      params.set("orderPage", String(page));
+    }
+
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }
+
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        Showing {startItem}–{endItem} of {totalCount}{" "}
+        {totalCount === 1 ? "order" : "orders"}
+      </p>
+
+      <Pagination
+        aria-label="Product orders pagination"
+        className="mx-0 w-full justify-center sm:w-auto sm:justify-end"
+      >
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              href={
+                isPreviousDisabled
+                  ? undefined
+                  : createPageHref(activePage - 1)
+              }
+              aria-disabled={isPreviousDisabled}
+              tabIndex={isPreviousDisabled ? -1 : undefined}
+              className={
+                isPreviousDisabled
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
+            />
+          </PaginationItem>
+
+          <PaginationItem>
+            <PaginationNext
+              href={isNextDisabled ? undefined : createPageHref(activePage + 1)}
+              aria-disabled={isNextDisabled}
+              tabIndex={isNextDisabled ? -1 : undefined}
+              className={
+                isNextDisabled ? "pointer-events-none opacity-50" : undefined
+              }
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
+  );
+}

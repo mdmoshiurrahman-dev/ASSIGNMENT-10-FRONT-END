@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Eye, MoreHorizontalIcon, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,16 @@ type ProductRowActionsProps = {
 };
 
 export function ProductRowActions({ product }: ProductRowActionsProps) {
-  // Actions are intentionally UI-only for now. They will be wired to the
-  // product detail/edit/delete endpoints in the next step.
+  const router = useRouter();
+
+  // Edit and delete are UI-only for now. They will be wired to the
+  // product edit/delete endpoints in the next step.
+  function handleView() {
+    router.push(
+      `/dashboard/seller/products/details/${encodeURIComponent(product._id)}`,
+    );
+  }
+
   function handlePlaceholderAction(action: string) {
     toast.add({
       type: "info",
@@ -46,7 +55,7 @@ export function ProductRowActions({ product }: ProductRowActionsProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuItem onClick={() => handlePlaceholderAction("View")}>
+        <DropdownMenuItem onClick={handleView}>
           <Eye aria-hidden="true" />
           View
         </DropdownMenuItem>
