@@ -10,9 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
-import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,11 +21,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { toast } from "@/components/ui/toast";
-import { fetcher } from "@/lib/fetcher";
 import { formatDateTime } from "@/lib/format-date";
-import { getJwtTokenInClient } from "@/lib/getJwtInClient";
-import { uploadImageToImgBB } from "@/lib/imgbb";
 import { cn } from "@/lib/utils";
 
 import {
@@ -51,8 +45,6 @@ export type SellerProfileData = {
   store: SellerStoreValues;
 };
 
-const PROFILE_ENDPOINT = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/profile`;
-
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "PM";
@@ -67,84 +59,10 @@ type SellerProfileProps = {
 };
 
 export function SellerProfile({ profile }: SellerProfileProps) {
- 
-  const sellerPersonalInfo:SellerPersonalInfo = {name:profile.name, phone:profile.phone}
-
-  const [savedImage, setSavedImage] = useState<string | null>(profile.image);
-  const [savedStore, setSavedStore] = useState<SellerStoreValues>(
-    profile.store,
-  );
-  const [storeFormVersion, setStoreFormVersion] = useState(0);
-  const [isSavingStore, setIsSavingStore] = useState(false);
-
-  async function handleSaveStoreChanges(
-    values: SellerStoreValues,
-    imageFile: File | null,
-    imagePreview: string,
-  ): Promise<boolean> {
-    setIsSavingStore(true);
-    try {
-      const token = await getJwtTokenInClient();
-      if (!token) {
-        toast.add({
-          type: "error",
-          description: "Please sign in again.",
-        });
-        return false;
-      }
-
-      let nextImage: string | null | undefined;
-
-      if (imageFile) {
-        const uploadedUrl = await uploadImageToImgBB(imageFile);
-        if (!uploadedUrl) {
-          toast.add({
-            type: "error",
-            description: "Image upload failed. Please try again.",
-          });
-          return false;
-        }
-        nextImage = uploadedUrl;
-      } else if (imagePreview !== (savedImage ?? "")) {
-        nextImage = imagePreview || null;
-      }
-
-      const res = await fetcher(PROFILE_ENDPOINT, token, "PATCH", {
-        ...values,
-        ...(nextImage !== undefined ? { image: nextImage } : {}),
-      });
-      const result = await res.json().catch(() => null);
-
-      if (!res.ok) {
-        toast.add({
-          type: "error",
-          description:
-            result?.message ?? "Failed to save your store information.",
-        });
-        return false;
-      }
-
-      setSavedStore(values);
-      if (nextImage !== undefined) {
-        setSavedImage(nextImage);
-      }
-      setStoreFormVersion((version) => version + 1);
-      toast.add({
-        type: "success",
-        description: "Your store information has been saved.",
-      });
-      return true;
-    } catch {
-      toast.add({
-        type: "error",
-        description:
-          "Something went wrong while saving your store information.",
-      });
-      return false;
-    } finally {
-      setIsSavingStore(false);
-    }
-  }
+  const sellerPersonalInfo: SellerPersonalInfo = {
+    name: profile.name,
+    phone: profile.phone,
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -175,9 +93,9 @@ export function SellerProfile({ profile }: SellerProfileProps) {
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar className="size-11 shrink-0 ring-2 ring-primary/15 sm:size-12">
-              {savedImage ? (
+              {profile.image ? (
                 <AvatarImage
-                  src={savedImage}
+                  src={profile.image}
                   alt={profile.name}
                 />
               ) : null}
@@ -204,13 +122,7 @@ export function SellerProfile({ profile }: SellerProfileProps) {
       />
 
       {/* Store Information form */}
-      <SellerStoreInfoCard
-        key={storeFormVersion}
-        initial={savedStore}
-        image={savedImage}
-        isSaving={isSavingStore}
-        onSave={handleSaveStoreChanges}
-      />
+      <SellerStoreInfoCard initial={profile.store} image={profile.image} />
 
       {/* Read-Only Account Information */}
       <Card className="border-border/80">

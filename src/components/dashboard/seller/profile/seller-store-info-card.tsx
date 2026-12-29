@@ -8,7 +8,7 @@ import {
   Store,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ProfilePhotoUpload } from "@/components/dashboard/shared/profile-photo-upload";
 import { Button } from "@/components/ui/button";
@@ -23,13 +23,18 @@ import {
 import {
   Field,
   FieldDescription,
-  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { uploadImageToImgBB } from "@/lib/imgbb";
+
+import {
+  sellerStoreInfoSchema,
+  type SellerStoreInfoValues,
+} from "./seller-store-info-schema";
 
 export const MAX_SOCIAL_LINKS = 5;
 
@@ -41,27 +46,10 @@ export type SellerStoreValues = {
   socialLinks: string[];
 };
 
-type FieldErrors = Partial<
-  Record<
-    | "storeName"
-    | "contactEmail"
-    | "storeDescription"
-    | "plannedProducts"
-    | "socialLinks",
-    string
-  >
->;
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+type SellerStoreInfoCardProps = {
+  initial: SellerStoreValues;
+  image: string | null;
+};
 
 function getInitials(value: string): string {
   const parts = value.trim().split(/\s+/).filter(Boolean);
@@ -84,343 +72,326 @@ function normalizeValues(values: SellerStoreValues): SellerStoreValues {
   };
 }
 
-function validateStoreValues(values: SellerStoreValues): FieldErrors {
-  const errors: FieldErrors = {};
+function readFormValues(
+  form: HTMLFormElement | null,
+  socialLinks: string[],
+): SellerStoreValues {
+  const formData = form ? new FormData(form) : null;
 
-  // Same limits as the sellerApplications API validation.
-  if (values.storeName.length < 2 || values.storeName.length > 80) {
-    errors.storeName = "Store name must be 2 to 80 characters.";
-  }
-  if (
-    values.storeDescription.length < 20 ||
-    values.storeDescription.length > 1000
-  ) {
-    errors.storeDescription = "Store description must be 20 to 1000 characters.";
-  }
-  if (
-    !EMAIL_PATTERN.test(values.contactEmail) ||
-    values.contactEmail.length > 254
-  ) {
-    errors.contactEmail = "Enter a valid contact email address.";
-  }
-  if (
-    values.plannedProducts.length < 10 ||
-    values.plannedProducts.length > 500
-  ) {
-    errors.plannedProducts = "Planned products must be 10 to 500 characters.";
-  }
-  if (values.socialLinks.length > MAX_SOCIAL_LINKS) {
-    errors.socialLinks = `Add up to ${MAX_SOCIAL_LINKS} social links.`;
-  } else if (
-    values.socialLinks.some(
-      (link) => link.length > 200 || !isHttpUrl(link),
-    )
-  ) {
-    errors.socialLinks =
-      "Each social link must be a valid http(s) URL (max 200 characters).";
-  }
-
-  return errors;
+  return normalizeValues({
+    storeName: String(formData?.get("storeName") ?? ""),
+    contactEmail: String(formData?.get("contactEmail") ?? ""),
+    storeDescription: String(formData?.get("storeDescription") ?? ""),
+    plannedProducts: String(formData?.get("plannedProducts") ?? ""),
+    socialLinks,
+  });
 }
 
-type SellerStoreInfoCardProps = {
-  initial: SellerStoreValues;
-  image: string | null;
-  isSaving?: boolean;
-  onSave: (
-    values: SellerStoreValues,
-    imageFile: File | null,
-    imagePreview: string,
-  ) => Promise<boolean>;
-};
+function hasChanges(
+  form: HTMLFormElement | null,
+  saved: SellerStoreValues,
+  savedImage: string | null,
+  next: {
+    socialLinks: string[];
+    imagePreview: string;
+    imageFile: File | null;
+  },
+): boolean {
+  if (next.imageFile !== null) return true;
+  if (next.imagePreview !== (savedImage ?? "")) return true;
+
+  const current = readFormValues(form, next.socialLinks);
+  return JSON.stringify(current) !== JSON.stringify(saved);
+}
 
 export function SellerStoreInfoCard({
   initial,
   image,
-  isSaving = false,
-  onSave,
 }: SellerStoreInfoCardProps) {
-  const [draft, setDraft] = useState<SellerStoreValues>(initial);
+  const formRef = useRef<HTMLFormElement>(null);
+  const saved = normalizeValues(initial);
+  const savedImage = image;
+
+  const [socialLinks, setSocialLinks] = useState<string[]>(
+    () => saved.socialLinks,
+  );
   const [imagePreview, setImagePreview] = useState(image ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [isDirty, setIsDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const normalizedInitial = normalizeValues(initial);
-  const normalizedDraft = normalizeValues(draft);
-  const fieldsChanged =
-    JSON.stringify(normalizedDraft) !== JSON.stringify(normalizedInitial);
-  const imageChanged = imageFile !== null || imagePreview !== (image ?? "");
-  const isDirty = fieldsChanged || imageChanged;
-
-  function updateField<K extends keyof SellerStoreValues>(
-    field: K,
-    value: SellerStoreValues[K],
-  ) {
-    setDraft((current) => ({ ...current, [field]: value }));
-    if (field in errors) {
-      setErrors((current) => ({ ...current, [field]: undefined }));
-    }
+  function updateDirty(next: {
+    socialLinks?: string[];
+    imagePreview?: string;
+    imageFile?: File | null;
+  }) {
+    setIsDirty(
+      hasChanges(formRef.current, saved, savedImage, {
+        socialLinks: next.socialLinks ?? socialLinks,
+        imagePreview: next.imagePreview ?? imagePreview,
+        imageFile: next.imageFile !== undefined ? next.imageFile : imageFile,
+      }),
+    );
   }
 
   function updateSocialLink(index: number, value: string) {
-    updateField(
-      "socialLinks",
-      draft.socialLinks.map((link, i) => (i === index ? value : link)),
-    );
+    const next = socialLinks.map((link, i) => (i === index ? value : link));
+    setSocialLinks(next);
+    updateDirty({ socialLinks: next });
   }
 
   function addSocialLink() {
-    if (draft.socialLinks.length >= MAX_SOCIAL_LINKS) return;
-    updateField("socialLinks", [...draft.socialLinks, ""]);
+    if (socialLinks.length >= MAX_SOCIAL_LINKS) return;
+    const next = [...socialLinks, ""];
+    setSocialLinks(next);
+    updateDirty({ socialLinks: next });
   }
 
   function removeSocialLink(index: number) {
-    updateField(
-      "socialLinks",
-      draft.socialLinks.filter((_, i) => i !== index),
-    );
+    const next = socialLinks.filter((_, i) => i !== index);
+    setSocialLinks(next);
+    updateDirty({ socialLinks: next });
+  }
+
+  function handleImageFile(file: File | null) {
+    setImageFile(file);
+    updateDirty({ imageFile: file });
+  }
+
+  function handleImagePreview(value: string) {
+    setImagePreview(value);
+    updateDirty({ imagePreview: value });
   }
 
   function handleReset() {
-    setDraft(initial);
-    setImagePreview(image ?? "");
+    formRef.current?.reset();
+    setSocialLinks(saved.socialLinks);
+    setImagePreview(savedImage ?? "");
     setImageFile(null);
-    setErrors({});
+    setIsDirty(false);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validateStoreValues(normalizedDraft);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
+    const form = event.currentTarget;
+    const formValues = readFormValues(form, socialLinks);
+
+    const result = sellerStoreInfoSchema.safeParse(formValues);
+    if (!result.success) {
       toast.add({
         type: "error",
-        description: "Fix the highlighted fields before you save.",
+        description:
+          result.error.issues[0]?.message ?? "Please check your store information.",
       });
       return;
     }
 
-    if (!isDirty) {
-      toast.add({
-        type: "error",
-        description: "Change at least one field or the store image to save.",
-      });
-      return;
+    const values: SellerStoreInfoValues = result.data;
+    const changed: Partial<SellerStoreInfoValues> = {};
+
+    if (values.storeName !== saved.storeName) {
+      changed.storeName = values.storeName;
+    }
+    if (values.contactEmail !== saved.contactEmail) {
+      changed.contactEmail = values.contactEmail;
+    }
+    if (values.storeDescription !== saved.storeDescription) {
+      changed.storeDescription = values.storeDescription;
+    }
+    if (values.plannedProducts !== saved.plannedProducts) {
+      changed.plannedProducts = values.plannedProducts;
+    }
+    if (
+      JSON.stringify(values.socialLinks) !== JSON.stringify(saved.socialLinks)
+    ) {
+      changed.socialLinks = values.socialLinks;
     }
 
-    await onSave(normalizedDraft, imageFile, imagePreview);
+    let nextImage: string | null | undefined;
+
+    if (imageFile) {
+      setIsSaving(true);
+      try {
+        const uploadedUrl = await uploadImageToImgBB(imageFile);
+        if (!uploadedUrl) {
+          toast.add({
+            type: "error",
+            description: "Image upload failed. Please try again.",
+          });
+          return;
+        }
+        nextImage = uploadedUrl;
+      } finally {
+        setIsSaving(false);
+      }
+    } else if (imagePreview !== (savedImage ?? "")) {
+      nextImage = imagePreview || null;
+    }
+
+    const payload = {
+      ...changed,
+      ...(nextImage !== undefined ? { image: nextImage } : {}),
+    };
+
+    if (Object.keys(payload).length === 0) return;
+
+    console.log("Store info payload:", payload);
   }
 
-  const isBusy = isSaving;
-
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      onInput={() => updateDirty({})}
+      noValidate
+    >
       <Card className="border-border/80">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Store className="size-4 text-muted-foreground" aria-hidden="true" />
             <CardTitle>Store Information</CardTitle>
           </div>
-          <CardDescription>
-            Update your store details and image.
-          </CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-sm font-semibold text-foreground">
-              Request a change
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Edit your store details and upload a store image.
-            </p>
-          </div>
-
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="seller-store-photo">Store Image</FieldLabel>
               <ProfilePhotoUpload
                 id="seller-store-photo"
                 value={imagePreview}
-                initials={getInitials(draft.storeName)}
-                onChange={setImagePreview}
-                onFileSelect={setImageFile}
-                disabled={isBusy}
+                initials={getInitials(saved.storeName)}
+                onChange={handleImagePreview}
+                onFileSelect={handleImageFile}
+                disabled={isSaving}
               />
-              <FieldDescription>
-                This image is used as your store image and profile photo.
-              </FieldDescription>
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field data-invalid={errors.storeName ? true : undefined}>
+              <Field>
                 <FieldLabel htmlFor="seller-store-name">Store Name</FieldLabel>
                 <Input
                   id="seller-store-name"
-                  value={draft.storeName}
-                  onChange={(event) =>
-                    updateField("storeName", event.target.value)
-                  }
+                  name="storeName"
+                  defaultValue={saved.storeName}
                   placeholder="Your store name"
                   className="h-10"
                   minLength={2}
                   maxLength={80}
-                  disabled={isBusy}
-                  aria-invalid={errors.storeName ? true : undefined}
+                  disabled={isSaving}
                   required
-                />
-                <FieldError
-                  errors={
-                    errors.storeName ? [{ message: errors.storeName }] : undefined
-                  }
                 />
               </Field>
 
-              <Field data-invalid={errors.contactEmail ? true : undefined}>
+              <Field>
                 <FieldLabel htmlFor="seller-contact-email">
                   Store Contact Email
                 </FieldLabel>
                 <Input
                   id="seller-contact-email"
+                  name="contactEmail"
                   type="email"
-                  value={draft.contactEmail}
-                  onChange={(event) =>
-                    updateField("contactEmail", event.target.value)
-                  }
+                  defaultValue={saved.contactEmail}
                   placeholder="store@example.com"
                   className="h-10"
                   maxLength={254}
-                  disabled={isBusy}
-                  aria-invalid={errors.contactEmail ? true : undefined}
+                  disabled={isSaving}
                   required
                 />
-                <FieldError
-                  errors={
-                    errors.contactEmail
-                      ? [{ message: errors.contactEmail }]
-                      : undefined
-                  }
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="seller-store-description">
+                  Store Description
+                </FieldLabel>
+                <Textarea
+                  id="seller-store-description"
+                  name="storeDescription"
+                  defaultValue={saved.storeDescription}
+                  placeholder="Describe your store and the products you sell."
+                  rows={4}
+                  minLength={20}
+                  maxLength={1000}
+                  disabled={isSaving}
+                  required
                 />
+                <FieldDescription>20 to 1000 characters.</FieldDescription>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="seller-planned-products">
+                  Planned Products
+                </FieldLabel>
+                <Textarea
+                  id="seller-planned-products"
+                  name="plannedProducts"
+                  defaultValue={saved.plannedProducts}
+                  placeholder="Tell Admin what you plan to sell."
+                  rows={3}
+                  minLength={10}
+                  maxLength={500}
+                  disabled={isSaving}
+                  required
+                />
+                <FieldDescription>10 to 500 characters.</FieldDescription>
+              </Field>
+
+              <Field>
+                <FieldLabel>Social Links</FieldLabel>
+                {socialLinks.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    {socialLinks.map((link, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <Input
+                          value={link}
+                          onChange={(event) =>
+                            updateSocialLink(index, event.target.value)
+                          }
+                          placeholder="https://"
+                          type="url"
+                          className="h-10"
+                          maxLength={200}
+                          disabled={isSaving}
+                          aria-label={`Social link ${index + 1}`}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={isSaving}
+                          onClick={() => removeSocialLink(index)}
+                          aria-label={`Remove social link ${index + 1}`}
+                          className="size-10 shrink-0 text-muted-foreground"
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No social links added.
+                  </p>
+                )}
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isSaving || socialLinks.length >= MAX_SOCIAL_LINKS}
+                    onClick={addSocialLink}
+                    className="h-9"
+                  >
+                    <Plus data-icon="inline-start" aria-hidden="true" />
+                    Add Link
+                  </Button>
+                </div>
+                <FieldDescription>
+                  Up to {MAX_SOCIAL_LINKS} http(s) links. {socialLinks.length}/
+                  {MAX_SOCIAL_LINKS} added.
+                </FieldDescription>
               </Field>
             </div>
-
-            <Field data-invalid={errors.storeDescription ? true : undefined}>
-              <FieldLabel htmlFor="seller-store-description">
-                Store Description
-              </FieldLabel>
-              <Textarea
-                id="seller-store-description"
-                value={draft.storeDescription}
-                onChange={(event) =>
-                  updateField("storeDescription", event.target.value)
-                }
-                placeholder="Describe your store and the products you sell."
-                rows={4}
-                minLength={20}
-                maxLength={1000}
-                disabled={isBusy}
-                aria-invalid={errors.storeDescription ? true : undefined}
-                required
-              />
-              {errors.storeDescription ? (
-                <FieldError
-                  errors={[{ message: errors.storeDescription }]}
-                />
-              ) : (
-                <FieldDescription>
-                  {draft.storeDescription.length}/1000 characters (minimum 20)
-                </FieldDescription>
-              )}
-            </Field>
-
-            <Field data-invalid={errors.plannedProducts ? true : undefined}>
-              <FieldLabel htmlFor="seller-planned-products">
-                Planned Products
-              </FieldLabel>
-              <Textarea
-                id="seller-planned-products"
-                value={draft.plannedProducts}
-                onChange={(event) =>
-                  updateField("plannedProducts", event.target.value)
-                }
-                placeholder="Tell Admin what you plan to sell."
-                rows={3}
-                minLength={10}
-                maxLength={500}
-                disabled={isBusy}
-                aria-invalid={errors.plannedProducts ? true : undefined}
-                required
-              />
-              {errors.plannedProducts ? (
-                <FieldError errors={[{ message: errors.plannedProducts }]} />
-              ) : (
-                <FieldDescription>
-                  {draft.plannedProducts.length}/500 characters (minimum 10)
-                </FieldDescription>
-              )}
-            </Field>
-
-            <Field data-invalid={errors.socialLinks ? true : undefined}>
-              <FieldLabel>Social Links</FieldLabel>
-              {draft.socialLinks.length > 0 ? (
-                <div className="flex flex-col gap-2">
-                  {draft.socialLinks.map((link, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input
-                        value={link}
-                        onChange={(event) =>
-                          updateSocialLink(index, event.target.value)
-                        }
-                        placeholder="https://"
-                        type="url"
-                        className="h-10"
-                        maxLength={200}
-                        disabled={isBusy}
-                        aria-label={`Social link ${index + 1}`}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={isBusy}
-                        onClick={() => removeSocialLink(index)}
-                        aria-label={`Remove social link ${index + 1}`}
-                        className="size-10 shrink-0 text-muted-foreground"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No social links added.
-                </p>
-              )}
-              <div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={
-                    isBusy || draft.socialLinks.length >= MAX_SOCIAL_LINKS
-                  }
-                  onClick={addSocialLink}
-                  className="h-9"
-                >
-                  <Plus data-icon="inline-start" aria-hidden="true" />
-                  Add Link
-                </Button>
-              </div>
-              {errors.socialLinks ? (
-                <FieldError errors={[{ message: errors.socialLinks }]} />
-              ) : (
-                <FieldDescription>
-                  Up to {MAX_SOCIAL_LINKS} http(s) links.{" "}
-                  {draft.socialLinks.length}/{MAX_SOCIAL_LINKS} added.
-                </FieldDescription>
-              )}
-            </Field>
           </FieldGroup>
         </CardContent>
 
@@ -428,14 +399,18 @@ export function SellerStoreInfoCard({
           <Button
             type="button"
             variant="ghost"
-            disabled={!isDirty || isBusy}
+            disabled={isSaving}
             onClick={handleReset}
             className="h-10 px-4"
           >
             <RotateCcw data-icon="inline-start" aria-hidden="true" />
             Reset
           </Button>
-          <Button type="submit" disabled={!isDirty || isBusy} className="h-10 px-4">
+          <Button
+            type="submit"
+            disabled={isSaving || !isDirty}
+            className="h-10 px-4"
+          >
             {isSaving ? (
               <Loader2
                 className="animate-spin"
