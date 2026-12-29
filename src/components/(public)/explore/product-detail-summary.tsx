@@ -1,6 +1,8 @@
-import { CalendarDays, FileArchive, HardDrive, Tag } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, FileArchive, HardDrive, Tag, User } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 import { ProductDetailPurchaseActions } from "./product-detail-purchase-actions";
@@ -64,6 +66,20 @@ export function ProductDetailSummary({
                   {product.sellerName}
                 </span>
               </span>
+                <Button
+                  variant="outline"
+                  size="xs"
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href={`/sellers/${encodeURIComponent(product.sellerId as string)}`}
+                    />
+                  }
+                  className="ml-1 rounded-full"
+                >
+                  <User className="size-3" aria-hidden="true" />
+                  View Profile
+                </Button>
             </div>
 
             <p className="mt-4 text-sm leading-6 text-muted-foreground">

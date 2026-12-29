@@ -16,6 +16,7 @@ export type ProductDetail = {
   previewImages: string[];
   regularPrice: number;
   discountPrice: number | null;
+  sellerId?: string;
   sellerName: string;
   tags: string[];
   fileType: string;

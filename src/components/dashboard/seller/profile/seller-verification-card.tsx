@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,7 @@ type SellerVerificationCardProps = {
   status: SellerVerificationStatus;
   details: string;
   verifiedAt?: string | null;
+  isSubmitting?: boolean;
   onDetailsChange: (value: string) => void;
   onSubmit: () => void;
 };
@@ -58,6 +59,7 @@ export function SellerVerificationCard({
   status,
   details,
   verifiedAt,
+  isSubmitting = false,
   onDetailsChange,
   onSubmit,
 }: SellerVerificationCardProps) {
@@ -70,11 +72,12 @@ export function SellerVerificationCard({
         onSubmit();
       }}
     >
-      <Card>
+      <Card className="border-border/80">
         <CardHeader>
           <CardTitle>Seller Verification</CardTitle>
           <CardDescription>
-            Submit verification details to earn a Verified Seller badge.
+            Submit your store details so an Admin can review and approve your
+            store.
           </CardDescription>
 
           <CardAction>
@@ -92,20 +95,20 @@ export function SellerVerificationCard({
 
         <CardContent className="flex flex-col gap-4">
           {status === "approved" ? (
-            <div className="flex items-start gap-3 rounded-lg border border-[#059669]/20 bg-[#ECFDF5] p-3 text-[#059669] dark:border-[#34D399]/20 dark:bg-[#064E3B]/40 dark:text-[#34D399]">
+            <div className="flex items-start gap-3 rounded-xl border border-[#059669]/20 bg-[#ECFDF5] p-3.5 text-[#059669] dark:border-[#34D399]/20 dark:bg-[#064E3B]/40 dark:text-[#34D399]">
               <ShieldCheck
                 className="mt-0.5 size-4.5 shrink-0"
                 aria-hidden="true"
               />
               <div className="flex min-w-0 flex-col gap-1">
-                <p className="text-sm font-medium">Your store is verified</p>
+                <p className="text-sm font-medium">Your store is approved</p>
                 <p className="text-xs leading-relaxed opacity-90">
-                  Your Verified Seller badge is shown on your public profile
-                  and product listings.
+                  Admin approved your store details. To change your store
+                  information, send an edit request in Store Information.
                 </p>
                 {verifiedAt ? (
                   <p className="text-xs opacity-80">
-                    Verified on {formatDateTime(verifiedAt)}
+                    Approved on {formatDateTime(verifiedAt)}
                   </p>
                 ) : null}
               </div>
@@ -113,7 +116,7 @@ export function SellerVerificationCard({
           ) : null}
 
           {status === "pending" ? (
-            <div className="flex items-start gap-3 rounded-lg border border-[#D97706]/20 bg-[#FFFBEB] p-3 text-[#D97706] dark:border-[#FBBF24]/20 dark:bg-[#78350F]/40 dark:text-[#FBBF24]">
+            <div className="flex items-start gap-3 rounded-xl border border-[#D97706]/20 bg-[#FFFBEB] p-3.5 text-[#D97706] dark:border-[#FBBF24]/20 dark:bg-[#78350F]/40 dark:text-[#FBBF24]">
               <ShieldAlert
                 className="mt-0.5 size-4.5 shrink-0"
                 aria-hidden="true"
@@ -123,14 +126,15 @@ export function SellerVerificationCard({
                   Verification is under review
                 </p>
                 <p className="text-xs leading-relaxed opacity-90">
-                  An Admin will review your submitted details soon.
+                  An Admin will review your submitted details soon. You cannot
+                  submit again while it is pending.
                 </p>
               </div>
             </div>
           ) : null}
 
           {status === "rejected" ? (
-            <div className="flex items-start gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+            <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/10 p-3.5 text-destructive">
               <ShieldAlert
                 className="mt-0.5 size-4.5 shrink-0"
                 aria-hidden="true"
@@ -138,7 +142,7 @@ export function SellerVerificationCard({
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">Verification rejected</p>
                 <p className="text-xs leading-relaxed opacity-90">
-                  Review your details and submit again for another review.
+                  Update your details and submit again for another review.
                 </p>
               </div>
             </div>
@@ -156,6 +160,7 @@ export function SellerVerificationCard({
                   onChange={(event) => onDetailsChange(event.target.value)}
                   placeholder="Share details about your store, experience, and products to help us verify your account."
                   rows={4}
+                  disabled={isSubmitting}
                   required
                 />
                 <FieldDescription>
@@ -168,11 +173,24 @@ export function SellerVerificationCard({
         </CardContent>
 
         {canSubmit ? (
-          <CardFooter className="justify-end">
-            <Button type="submit" className="h-10 px-4">
-              {status === "rejected"
-                ? "Resubmit Verification"
-                : "Submit Verification"}
+          <CardFooter className="justify-end border-t border-border/60 pt-4">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-10 px-4"
+            >
+              {isSubmitting ? (
+                <Loader2
+                  className="animate-spin"
+                  data-icon="inline-start"
+                  aria-hidden="true"
+                />
+              ) : null}
+              {isSubmitting
+                ? "Submitting..."
+                : status === "rejected"
+                  ? "Resubmit Verification"
+                  : "Submit Verification"}
             </Button>
           </CardFooter>
         ) : null}

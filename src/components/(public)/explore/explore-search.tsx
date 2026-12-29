@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 
 import { useExploreQuery } from "./use-explore-query";
 
-const SEARCH_DEBOUNCE_MS = 350;
+const SEARCH_DEBOUNCE_MS = 400;
 
 type ExploreSearchProps = {
   value: string;

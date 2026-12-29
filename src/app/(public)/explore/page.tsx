@@ -91,11 +91,23 @@ async function getExploreProducts(
 
   try {
     const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+    if (!res.ok) {
+      console.log("product data fetch failed: ");
+      return {
+        status: "ok",
+        products: [],
+        meta: EMPTY_META,
+      };
+    }
 
     const json = (await res.json()) as ExploreProductsResponse;
     if (!json?.success || !Array.isArray(json.data) || !json.meta) {
-      throw new Error("Invalid products response");
+      console.log("invalid product response");
+      return {
+        status: "ok",
+        products: [],
+        meta: EMPTY_META,
+      };
     }
 
     return {
@@ -231,10 +243,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           ) : (
             <>
               <ProductGrid products={products} />
-              <ExplorePagination
-                page={currentPage}
-                totalPages={totalPages}
-              />
+              <ExplorePagination page={currentPage} totalPages={totalPages} />
             </>
           )}
         </section>
