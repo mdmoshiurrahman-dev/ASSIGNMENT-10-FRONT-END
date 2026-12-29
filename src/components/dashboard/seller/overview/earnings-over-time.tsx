@@ -15,13 +15,25 @@ import { formatPurchaseAmount } from "@/components/dashboard/shared/my-purchases
 import { ChartLegend } from "./chart-legend";
 import { OverviewTooltip } from "./chart-tooltip";
 import { formatCompactAmount } from "./overview-utils";
-import type { EarningsPoint } from "./types";
+import type { EarningsPoint, EarningsFetchResult } from "./types";
 
-type EarningsChartProps = {
-  data: EarningsPoint[];
+type EarningsChartCardProps = {
+  result: EarningsFetchResult;
 };
 
-export function EarningsChart({ data }: EarningsChartProps) {
+export function EarningsChartCard({ result }: EarningsChartCardProps) {
+  if (result.status === "error") {
+    return (
+      <div className="flex h-[240px] items-center justify-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
+        Could not load earnings.
+      </div>
+    );
+  }
+
+  return <EarningsChart data={result.data.points} />;
+}
+
+export function EarningsChart({ data }: { data: EarningsPoint[] }) {
   if (data.length === 0) {
     return (
       <div className="flex h-[240px] items-center justify-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">

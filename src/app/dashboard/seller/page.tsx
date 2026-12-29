@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import {
   getCatalogueStatusSummary,
+  getEarningsSummary,
   getSalesTrendSummary,
   parseOverviewPeriod,
   SellerOverview,
@@ -20,9 +21,10 @@ export default async function SellerDashboardPage({
   const params = await searchParams;
   const period = parseOverviewPeriod(params.period);
 
-  const [catalogueStatus, salesTrend] = await Promise.all([
+  const [catalogueStatus, salesTrend, earnings] = await Promise.all([
     getCatalogueStatusSummary(),
     getSalesTrendSummary(period),
+    getEarningsSummary(period),
   ]);
 
   return (
@@ -38,6 +40,7 @@ export default async function SellerDashboardPage({
         period={period}
         catalogueStatus={catalogueStatus}
         salesTrend={salesTrend}
+        earnings={earnings}
       />
     </div>
   );

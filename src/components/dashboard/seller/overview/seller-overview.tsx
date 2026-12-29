@@ -17,7 +17,7 @@ import {
 } from "./catalogue-status";
 import { SalesTrendChart } from "./sales-over-time";
 import { getDummySellerOverview } from "./dummy-data";
-import { EarningsChart } from "./earnings-chart";
+import { EarningsChartCard } from "./earnings-over-time";
 import {
   formatDeltaPercent,
   getComparisonLabel,
@@ -25,12 +25,17 @@ import {
 } from "./overview-utils";
 import { PeriodSwitch } from "./period-switch";
 import { TopProductsChart } from "./top-products-chart";
-import type { OverviewPeriod, SalesTrendFetchResult } from "./types";
+import type {
+  EarningsFetchResult,
+  OverviewPeriod,
+  SalesTrendFetchResult,
+} from "./types";
 
 export type SellerOverviewProps = {
   period: OverviewPeriod;
   catalogueStatus: CatalogueStatusFetchResult;
   salesTrend: SalesTrendFetchResult;
+  earnings: EarningsFetchResult;
 };
 
 function ChartCard({
@@ -57,9 +62,13 @@ export function SellerOverview({
   period,
   catalogueStatus,
   salesTrend,
+  earnings,
 }: SellerOverviewProps) {
-  // Earnings, rating and top products are still sample data.
+  // Rating and top products are still sample data.
   const data = getDummySellerOverview(period);
+
+  const earningsTotal =
+    earnings.status === "ok" ? earnings.data.totalNet : null;
 
   const sales = salesTrend.status === "ok" ? salesTrend.data : null;
   const salesDelta = sales
@@ -84,10 +93,14 @@ export function SellerOverview({
     },
     {
       label: "Net earnings",
-      value: formatPurchaseAmount(data.netEarnings),
+      value:
+        earningsTotal === null ? "—" : formatPurchaseAmount(earningsTotal),
       icon: Wallet,
       delta: null as number | null,
-      note: "After 10% platform fee",
+      note:
+        earnings.status === "ok"
+          ? "After 10% platform fee"
+          : "Could not load earnings",
     },
     {
       label: "Average rating",
@@ -185,7 +198,7 @@ export function SellerOverview({
           title="Earnings over time"
           description="Your 90% net next to the 10% platform fee on paid orders."
         >
-          <EarningsChart data={data.earnings} />
+          <EarningsChartCard result={earnings} />
         </ChartCard>
 
         <ChartCard

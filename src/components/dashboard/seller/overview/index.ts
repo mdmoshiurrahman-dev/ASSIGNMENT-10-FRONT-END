@@ -17,7 +17,14 @@ export {
 export { ChartLegend } from "./chart-legend";
 export { OverviewTooltip } from "./chart-tooltip";
 export { getDummySellerOverview } from "./dummy-data";
-export { EarningsChart } from "./earnings-chart";
+export {
+  EarningsChart,
+  EarningsChartCard,
+} from "./earnings-over-time";
+export {
+  getEarningsSummary,
+  EARNINGS_REVALIDATE_SECONDS,
+} from "./earnings-summary-api";
 export {
   buildOverviewHref,
   DEFAULT_OVERVIEW_PERIOD,
@@ -34,10 +41,12 @@ export { SellerOverview } from "./seller-overview";
 export type { SellerOverviewProps } from "./seller-overview";
 export { TopProductsChart } from "./top-products-chart";
 export type {
+  EarningsFetchResult,
   EarningsPoint,
   OverviewPeriod,
   SalesTrendFetchResult,
   SalesTrendPoint,
+  SellerEarningsSummary,
   SellerOverviewData,
   SellerSalesTrendSummary,
   TopProduct,

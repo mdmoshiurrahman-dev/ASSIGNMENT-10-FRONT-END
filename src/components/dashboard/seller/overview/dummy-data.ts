@@ -5,8 +5,6 @@ import type { OverviewPeriod, SellerOverviewData, TopProduct } from "./types";
  * `GET /api/v1/seller/overview?period=...` response later.
  */
 
-const PLATFORM_FEE_RATE = 0.1;
-
 const AVERAGE_RATING = 4.6;
 const TOTAL_REVIEWS = 128;
 
@@ -112,15 +110,9 @@ export function getDummySellerOverview(
     comparisonLabel: dummy.comparisonLabel,
     totalSales,
     previousSales,
-    netEarnings: Math.round(totalSales * (1 - PLATFORM_FEE_RATE)),
     averageRating: AVERAGE_RATING,
     totalReviews: TOTAL_REVIEWS,
     salesTrend: dummy.sales,
-    earnings: dummy.sales.map((point) => ({
-      label: point.label,
-      net: Math.round(point.current * (1 - PLATFORM_FEE_RATE)),
-      commission: Math.round(point.current * PLATFORM_FEE_RATE),
-    })),
     topProducts: dummy.topProducts,
   };
 }

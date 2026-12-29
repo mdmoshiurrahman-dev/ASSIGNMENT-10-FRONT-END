@@ -24,6 +24,18 @@ export type EarningsPoint = {
   commission: number;
 };
 
+export type SellerEarningsSummary = {
+  period: OverviewPeriod;
+  unit: "day" | "week" | "month";
+  totalNet: number;
+  totalCommission: number;
+  points: EarningsPoint[];
+};
+
+export type EarningsFetchResult =
+  | { status: "ok"; data: SellerEarningsSummary }
+  | { status: "error"; message: string };
+
 export type TopProduct = {
   name: string;
   unitsSold: number;
@@ -34,10 +46,8 @@ export type SellerOverviewData = {
   comparisonLabel: string;
   totalSales: number;
   previousSales: number;
-  netEarnings: number;
   averageRating: number;
   totalReviews: number;
   salesTrend: SalesTrendPoint[];
-  earnings: EarningsPoint[];
   topProducts: TopProduct[];
 };
