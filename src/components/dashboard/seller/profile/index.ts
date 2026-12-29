@@ -1,1 +1,4 @@
-export { SellerProfile } from "./seller-profile";
+export {
+  SellerProfile,
+  type SellerProfileData,
+} from "./seller-profile";
