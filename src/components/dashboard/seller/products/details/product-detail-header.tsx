@@ -15,10 +15,9 @@ export function ProductDetailHeader({ product }: ProductDetailHeaderProps) {
       <CardContent className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight break-words sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight wrap-break-word sm:text-2xl">
               {product.title}
             </h1>
-            <ProductStatusBadge status={product.status} />
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

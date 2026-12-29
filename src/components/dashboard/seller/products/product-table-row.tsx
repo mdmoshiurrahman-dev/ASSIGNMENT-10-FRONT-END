@@ -82,7 +82,7 @@ export function ProductTableRow({ product }: ProductTableRowProps) {
 
       <TableCell className="px-4 py-3 text-right">
         <div className="flex justify-end">
-          <ProductRowActions product={product} />
+          <ProductRowActions id={product._id} />
         </div>
       </TableCell>
     </TableRow>

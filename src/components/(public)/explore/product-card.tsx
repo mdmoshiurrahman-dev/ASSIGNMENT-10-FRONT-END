@@ -38,9 +38,6 @@ export function ProductCard({ product }: ProductCardProps) {
         <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
           {product.category}
         </span>
-        <span className="absolute top-3 right-3 rounded-full bg-emerald-500/90 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
-          {discountPercent}% OFF
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -75,17 +72,22 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <div className="mt-auto space-y-3">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-lg font-bold">
-              {formatPrice(effectivePrice)}
+          <div className="flex justify-between">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-lg font-bold">
+                {formatPrice(effectivePrice)}
+              </span>
+              {product.discountPrice !== null && (
+                <>
+                  <span className="text-sm text-muted-foreground line-through">
+                    {formatPrice(product.regularPrice)}
+                  </span>
+                </>
+              )}
+            </div>
+            <span className="rounded-full bg-emerald-500/90 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-white shadow-sm">
+              {discountPercent}% OFF
             </span>
-            {product.discountPrice !== null && (
-              <>
-                <span className="text-sm text-muted-foreground line-through">
-                  {formatPrice(product.regularPrice)}
-                </span>
-              </>
-            )}
           </div>
 
           <Button

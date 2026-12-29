@@ -81,11 +81,6 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           icon: ShoppingBag,
         },
         {
-          title: "Reviews",
-          href: "/dashboard/buyer/reviews",
-          icon: Star,
-        },
-        {
           title: "Become a Seller",
           href: "/dashboard/buyer/seller_application",
           icon: PersonStanding,
@@ -138,7 +133,7 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           icon: ReceiptText,
         },
         {
-          title: "Earnings",
+          title: "Withdraw",
           href: "/dashboard/seller/earnings",
           icon: Wallet,
         },

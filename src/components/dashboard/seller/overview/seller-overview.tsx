@@ -128,13 +128,6 @@ export function SellerOverview({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <PeriodSwitch period={period} />
-        <Badge variant="secondary" className="h-6 rounded-full px-2.5 text-xs">
-          Sample data
-        </Badge>
-      </div>
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
@@ -178,6 +171,10 @@ export function SellerOverview({
             </Card>
           );
         })}
+      </div>
+
+      <div className="flex justify-start">
+        <PeriodSwitch period={period} />
       </div>
 
       <CatalogueStatusSection result={catalogueStatus} />

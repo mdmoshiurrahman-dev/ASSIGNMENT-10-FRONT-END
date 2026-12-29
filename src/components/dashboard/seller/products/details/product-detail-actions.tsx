@@ -19,12 +19,13 @@ export function ProductDetailActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button
+
         nativeButton={false}
         render={
           <Link href={`/dashboard/seller/products/edit/${encodeURIComponent(productId)}`} />
         }
         size="lg"
-        className="h-9 cursor-pointer"
+        className="h-9 w-full cursor-pointer"
       >
         <Pencil data-icon="inline-start" aria-hidden="true" />
         Edit Product
@@ -36,13 +37,11 @@ export function ProductDetailActions({
           render={
             <Link
               href={`/explore/${encodeURIComponent(productId)}`}
-              target="_blank"
-              rel="noreferrer"
             />
           }
           variant="outline"
           size="lg"
-          className="h-9 cursor-pointer"
+          className="h-9 w-full cursor-pointer"
         >
           <ExternalLink data-icon="inline-start" aria-hidden="true" />
           View in Storefront

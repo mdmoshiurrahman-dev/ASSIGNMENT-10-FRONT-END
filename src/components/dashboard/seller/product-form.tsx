@@ -108,7 +108,7 @@ export function ProductForm({
     watch,
     reset,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: getDefaultValues(defaultValues),
@@ -287,12 +287,10 @@ export function ProductForm({
     if (!productId) {
       toast.add({
         type: "error",
-        description:
-          "Product id is missing. Go back and open the product again.",
+        description: "Something is wrong",
       });
       return;
     }
-
     setLoading(true);
     try {
       const token = await getJwtTokenInClient();
@@ -333,7 +331,7 @@ export function ProductForm({
         });
         return;
       }
-  console.log(data)
+      console.log(data);
       toast.add({
         type: "success",
         title: "Product updated",
@@ -629,7 +627,11 @@ export function ProductForm({
             Reset form
           </Button>
 
-          <Button type="submit" className="h-10 flex-1" disabled={loading}>
+          <Button
+            type="submit"
+            className="h-10 flex-1"
+            disabled={loading || (isUpdate && !isDirty)}
+          >
             {loading ? (
               <Spinner />
             ) : isUpdate ? (

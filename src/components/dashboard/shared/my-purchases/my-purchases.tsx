@@ -1,8 +1,4 @@
-import { SearchX, ShoppingBag } from "lucide-react";
-
 import { ENVIRONMENTVARIABLES } from "@/app/env";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 
@@ -86,23 +82,9 @@ export async function MyPurchases({
     <div className="flex flex-col gap-4">
       <MyPurchasesToolbar q={q} sort={sort} basePath={basePath} />
 
-      {items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <SearchX className="size-5" aria-hidden="true" />
-            </span>
-            <div className="flex flex-col gap-1">
-              <h2 className="text-base font-semibold">No purchases found</h2>
-              <p className="max-w-sm text-sm break-words text-muted-foreground">
-                No paid purchases matched. if here something is wrong please contract us
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
+      <MyPurchasesTable purchases={items} basePath={basePath} />
+      {items.length > 0 ? (
         <>
-          <MyPurchasesTable purchases={items} basePath={basePath} />
           <MyPurchasesPagination
             meta={meta}
             q={q}
@@ -110,7 +92,7 @@ export async function MyPurchases({
             basePath={basePath}
           />
         </>
-      )}
+      ) : null}
     </div>
   );
 }

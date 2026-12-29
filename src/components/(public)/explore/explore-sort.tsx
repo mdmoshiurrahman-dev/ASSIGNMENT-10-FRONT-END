@@ -17,9 +17,8 @@ type ExploreSortProps = {
 
 const SORT_OPTIONS: { value: ExploreSortValue; label: string }[] = [
   { value: "recent", label: "Recently Added" },
-  { value: "price_asc", label: "Price: Low to High" },
-  { value: "price_desc", label: "Price: High to Low" },
-  { value: "best_selling", label: "Best Selling" },
+  { value: "price_asc", label: "Low to High" },
+  { value: "price_desc", label: "High to Low" },
 ];
 
 const SORT_ITEMS = Object.fromEntries(
