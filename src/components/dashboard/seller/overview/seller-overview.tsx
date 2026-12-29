@@ -29,6 +29,7 @@ import type {
   EarningsFetchResult,
   OverviewPeriod,
   SalesTrendFetchResult,
+  TopProductsFetchResult,
 } from "./types";
 
 export type SellerOverviewProps = {
@@ -36,6 +37,7 @@ export type SellerOverviewProps = {
   catalogueStatus: CatalogueStatusFetchResult;
   salesTrend: SalesTrendFetchResult;
   earnings: EarningsFetchResult;
+  topProducts: TopProductsFetchResult;
 };
 
 function ChartCard({
@@ -63,9 +65,12 @@ export function SellerOverview({
   catalogueStatus,
   salesTrend,
   earnings,
+  topProducts,
 }: SellerOverviewProps) {
-  // Rating and top products are still sample data.
+  // Rating is still sample data.
   const data = getDummySellerOverview(period);
+  const topProductsData =
+    topProducts.status === "ok" ? topProducts.data.products : null;
 
   const earningsTotal =
     earnings.status === "ok" ? earnings.data.totalNet : null;
@@ -205,7 +210,13 @@ export function SellerOverview({
           title="Top 5 products"
           description={`Best sellers by units sold in the ${data.periodLabel.toLowerCase()}.`}
         >
-          <TopProductsChart products={data.topProducts} />
+          {topProductsData ? (
+            <TopProductsChart products={topProductsData} />
+          ) : (
+            <div className="flex h-[240px] items-center justify-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
+              Could not load top products.
+            </div>
+          )}
         </ChartCard>
       </div>
     </div>

@@ -4,6 +4,7 @@ import {
   getCatalogueStatusSummary,
   getEarningsSummary,
   getSalesTrendSummary,
+  getTopProductsSummary,
   parseOverviewPeriod,
   SellerOverview,
 } from "@/components/dashboard/seller/overview";
@@ -21,11 +22,13 @@ export default async function SellerDashboardPage({
   const params = await searchParams;
   const period = parseOverviewPeriod(params.period);
 
-  const [catalogueStatus, salesTrend, earnings] = await Promise.all([
-    getCatalogueStatusSummary(),
-    getSalesTrendSummary(period),
-    getEarningsSummary(period),
-  ]);
+  const [catalogueStatus, salesTrend, earnings, topProducts] =
+    await Promise.all([
+      getCatalogueStatusSummary(),
+      getSalesTrendSummary(period),
+      getEarningsSummary(period),
+      getTopProductsSummary(period),
+    ]);
 
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
@@ -41,6 +44,7 @@ export default async function SellerDashboardPage({
         catalogueStatus={catalogueStatus}
         salesTrend={salesTrend}
         earnings={earnings}
+        topProducts={topProducts}
       />
     </div>
   );

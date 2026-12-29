@@ -40,6 +40,10 @@ export { PeriodSwitch } from "./period-switch";
 export { SellerOverview } from "./seller-overview";
 export type { SellerOverviewProps } from "./seller-overview";
 export { TopProductsChart } from "./top-products-chart";
+export {
+  getTopProductsSummary,
+  TOP_PRODUCTS_REVALIDATE_SECONDS,
+} from "./top-products-api";
 export type {
   EarningsFetchResult,
   EarningsPoint,
@@ -49,5 +53,7 @@ export type {
   SellerEarningsSummary,
   SellerOverviewData,
   SellerSalesTrendSummary,
+  SellerTopProductsSummary,
   TopProduct,
+  TopProductsFetchResult,
 } from "./types";

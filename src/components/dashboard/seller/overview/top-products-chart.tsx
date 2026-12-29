@@ -11,6 +11,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { formatPurchaseAmount } from "@/components/dashboard/shared/my-purchases/purchase-utils";
+
 import { OverviewTooltip } from "./chart-tooltip";
 import type { TopProduct } from "./types";
 
@@ -22,6 +24,8 @@ type Row = {
   name: string;
   unitsSold: number;
   unitsLabel: string;
+  revenue: number;
+  revenueLabel: string;
 };
 
 export function TopProductsChart({ products }: TopProductsChartProps) {
@@ -37,6 +41,8 @@ export function TopProductsChart({ products }: TopProductsChartProps) {
     name: product.name,
     unitsSold: product.unitsSold,
     unitsLabel: product.unitsSold.toLocaleString("en-US"),
+    revenue: product.revenue,
+    revenueLabel: formatPurchaseAmount(product.revenue),
   }));
 
   return (
@@ -65,6 +71,9 @@ export function TopProductsChart({ products }: TopProductsChartProps) {
             axisLine={false}
             tickLine={false}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+            tickFormatter={(value: string) =>
+              value.length > 14 ? `${value.slice(0, 13)}…` : value
+            }
           />
           <Tooltip
             cursor={{ fill: "var(--muted)", opacity: 0.4 }}
@@ -86,6 +95,10 @@ export function TopProductsChart({ products }: TopProductsChartProps) {
                       label: "Units sold",
                       value: row.unitsLabel,
                       color: "var(--chart-1)",
+                    },
+                    {
+                      label: "Revenue",
+                      value: row.revenueLabel,
                     },
                   ]}
                 />

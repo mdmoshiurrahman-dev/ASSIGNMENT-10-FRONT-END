@@ -37,9 +37,20 @@ export type EarningsFetchResult =
   | { status: "error"; message: string };
 
 export type TopProduct = {
+  productId: string;
   name: string;
   unitsSold: number;
+  revenue: number;
 };
+
+export type SellerTopProductsSummary = {
+  period: OverviewPeriod;
+  products: TopProduct[];
+};
+
+export type TopProductsFetchResult =
+  | { status: "ok"; data: SellerTopProductsSummary }
+  | { status: "error"; message: string };
 
 export type SellerOverviewData = {
   periodLabel: string;
@@ -49,5 +60,4 @@ export type SellerOverviewData = {
   averageRating: number;
   totalReviews: number;
   salesTrend: SalesTrendPoint[];
-  topProducts: TopProduct[];
 };
