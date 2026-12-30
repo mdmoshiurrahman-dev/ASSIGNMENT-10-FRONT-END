@@ -68,7 +68,7 @@ export function SupportTicketForm() {
         orderId: String(formData.get("orderId") ?? ""),
         message: String(formData.get("message") ?? ""),
       };
-      console.log(payload)
+
       const token = await getJwtTokenInClient();
       const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/support-tickets`;
       const res = await fetcher(url, token, "POST", payload);
@@ -77,7 +77,6 @@ export function SupportTicketForm() {
         message?: string;
         insertedId?: string;
       };
-      console.log(json);
       if (!res.ok || !json.success || !json.insertedId) {
         toast.add({
           title: "Could not submit ticket",

@@ -75,7 +75,6 @@ export default async function AdminProductsPage({
       const json = (await res.json().catch(() => null)) as
         | AdminProductsResponse
         | null;
-        console.log(json)
       if (!json?.success || !Array.isArray(json.data) || !json.meta) {
         return {
           status: "error",

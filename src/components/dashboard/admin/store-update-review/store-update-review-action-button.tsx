@@ -1,39 +1,32 @@
-"use client";
-
+import Link from "next/link";
 import { ChevronRight, Eye } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
+import { STORE_UPDATE_REVIEW_BASE_PATH } from "./store-update-review-utils";
 import type { StoreUpdateReviewStatus } from "./types";
 
 type StoreUpdateReviewActionButtonProps = {
+  requestId: string;
   storeName: string;
   status: StoreUpdateReviewStatus;
 };
 
 export function StoreUpdateReviewActionButton({
+  requestId,
   storeName,
   status,
 }: StoreUpdateReviewActionButtonProps) {
   const isPending = status === "pending";
-
-  function handleClick() {
-    toast.add({
-      type: "info",
-      description: isPending
-        ? `Review for ${storeName} will be available once the review details view is connected.`
-        : `Details for ${storeName} will be available once the review details view is connected.`,
-    });
-  }
+  const href = `${STORE_UPDATE_REVIEW_BASE_PATH}/${encodeURIComponent(requestId)}`;
 
   return (
     <Button
-      type="button"
+      nativeButton={false}
+      render={<Link href={href} />}
       variant="outline"
       size="sm"
-      onClick={handleClick}
       aria-label={
         isPending
           ? `Review store update request from ${storeName}`

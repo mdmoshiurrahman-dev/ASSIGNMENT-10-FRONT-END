@@ -331,7 +331,6 @@ export function ProductForm({
         });
         return;
       }
-      console.log(data);
       toast.add({
         type: "success",
         title: "Product updated",

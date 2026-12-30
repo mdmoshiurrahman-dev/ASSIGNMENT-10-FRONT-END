@@ -20,7 +20,6 @@ async function getTrendingProducts(): Promise<ExploreProduct[]> {
     if (!res.ok) return [];
 
     const json = (await res.json().catch(()=> [])) as TrendingProductsResponse;
-    console.log(json)
     if (!json?.success || !Array.isArray(json.data)) return [];
 
     return json.data;

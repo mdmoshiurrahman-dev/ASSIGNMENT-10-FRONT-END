@@ -77,6 +77,7 @@ export function StoreUpdateReviewTableRow({
       <TableCell className="px-4 py-3 text-right">
         <div className="flex justify-end">
           <StoreUpdateReviewActionButton
+            requestId={request._id}
             storeName={request.storeName}
             status={request.status}
           />
