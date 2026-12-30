@@ -80,10 +80,32 @@ export function formatTicketDateTime(isoDate: string): string {
   }).format(new Date(isoDate));
 }
 
-export function buildReplyMailtoHref(ticket: SupportTicket): string {
-  const topicLabel = SUPPORT_TOPIC_META[ticket.topic].label;
-  const orderSuffix = ticket.orderId ? ` - ${ticket.orderId}` : "";
-  const subject = `Re: PixelMart Support (${ticket.id}: ${topicLabel}${orderSuffix})`;
-  const body = `Hi ${ticket.name},\n\nThanks for reaching out to PixelMart Support regarding your ticket (${ticket.id}).\n\n`;
-  return `mailto:${encodeURIComponent(ticket.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+export type SupportTicketsQuery = {
+  status?: string;
+  sort?: string;
+  page?: number;
+};
+
+export function buildSupportTicketsHref({
+  status,
+  sort,
+  page,
+}: SupportTicketsQuery): string {
+  const params = new URLSearchParams();
+
+  if (status && status !== "all") {
+    params.set("status", status);
+  }
+  if (sort && sort !== "newest") {
+    params.set("sort", sort);
+  }
+  if (page && page > 1) {
+    params.set("page", String(page));
+  }
+
+  const query = params.toString();
+  return query
+    ? `/dashboard/admin/support-tickets?${query}`
+    : "/dashboard/admin/support-tickets";
 }
+

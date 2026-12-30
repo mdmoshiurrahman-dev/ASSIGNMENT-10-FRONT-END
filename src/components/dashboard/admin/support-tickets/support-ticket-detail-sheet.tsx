@@ -25,7 +25,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 
 import {
-  buildReplyMailtoHref,
   formatTicketDateTime,
   SUPPORT_STATUS_META,
   SUPPORT_TOPIC_META,
@@ -36,14 +35,18 @@ type SupportTicketDetailSheetProps = {
   ticket: SupportTicket | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onToggleStatus: (ticketId: string) => void;
-  onSaveNote: (ticketId: string, note: string) => void;
+  isUpdatingStatus: boolean;
+  isSavingNote: boolean;
+  onToggleStatus: () => void | Promise<void>;
+  onSaveNote: (note: string) => void | Promise<void>;
 };
 
 export function SupportTicketDetailSheet({
   ticket,
   open,
   onOpenChange,
+  isUpdatingStatus,
+  isSavingNote,
   onToggleStatus,
   onSaveNote,
 }: SupportTicketDetailSheetProps) {
@@ -52,7 +55,7 @@ export function SupportTicketDetailSheet({
 
   if (ticket && ticket.id !== lastTicketId) {
     setLastTicketId(ticket.id);
-    setNoteDraft(ticket.internalNote);
+    setNoteDraft(ticket.internalNote ?? "");
   }
 
   async function handleCopy(label: string, value: string) {
@@ -73,12 +76,7 @@ export function SupportTicketDetailSheet({
 
   function handleSaveNote() {
     if (!ticket) return;
-    onSaveNote(ticket.id, noteDraft.trim());
-    toast.add({
-      title: "Internal note saved",
-      description: `Saved locally for ${ticket.id}.`,
-      type: "success",
-    });
+    void onSaveNote(noteDraft.trim());
   }
 
   return (
@@ -139,8 +137,7 @@ export function SupportTicketDetailSheet({
                   nativeButton={false}
                   render={
                     <a
-                      href={buildReplyMailtoHref(ticket)}
-                      target="_blank"
+                      href={`mailto:${ticket.email}`}
                       rel="noreferrer"
                     />
                   }
@@ -179,16 +176,6 @@ export function SupportTicketDetailSheet({
                         <Copy className="size-3.5" aria-hidden="true" />
                         Copy
                       </Button>
-                      <Button
-                        nativeButton={false}
-                        render={<Link href="/dashboard/admin/orders" />}
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 gap-1 px-2 text-xs"
-                      >
-                        Orders
-                        <ExternalLink className="size-3" aria-hidden="true" />
-                      </Button>
                     </div>
                   </div>
                 </div>
@@ -217,9 +204,6 @@ export function SupportTicketDetailSheet({
                   >
                     Internal Note (Admin only)
                   </label>
-                  <span className="text-[11px] text-muted-foreground">
-                    Not sent to user
-                  </span>
                 </div>
                 <Textarea
                   id="ticket-internal-note"
@@ -234,9 +218,12 @@ export function SupportTicketDetailSheet({
                     variant="secondary"
                     size="sm"
                     onClick={handleSaveNote}
-                    disabled={noteDraft.trim() === ticket.internalNote}
+                    disabled={
+                      isSavingNote ||
+                      noteDraft.trim() === (ticket.internalNote ?? "")
+                    }
                   >
-                    Save Note
+                    {isSavingNote ? "Saving..." : "Save Note"}
                   </Button>
                 </div>
               </div>
@@ -245,19 +232,20 @@ export function SupportTicketDetailSheet({
             <SheetFooter className="border-t border-border/70 bg-muted/20">
               <Button
                 type="button"
-                onClick={() => onToggleStatus(ticket.id)}
+                onClick={() => void onToggleStatus()}
+                disabled={isUpdatingStatus}
                 variant={ticket.status === "open" ? "default" : "outline"}
                 className="w-full gap-2"
               >
                 {ticket.status === "open" ? (
                   <>
                     <CheckCircle2 className="size-4" aria-hidden="true" />
-                    Mark as Resolved
+                    {isUpdatingStatus ? "Updating..." : "Mark as Resolved"}
                   </>
                 ) : (
                   <>
                     <RotateCcw className="size-4" aria-hidden="true" />
-                    Reopen Ticket
+                    {isUpdatingStatus ? "Updating..." : "Reopen Ticket"}
                   </>
                 )}
               </Button>
