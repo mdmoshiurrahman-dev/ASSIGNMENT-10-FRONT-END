@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { getSessionFormServer } from "@/lib/getSessionFormServer";
 
 type PaymentCancelledPageProps = {
   searchParams: Promise<{ productId?: string | string[] }>;
@@ -30,7 +31,7 @@ export default async function PaymentCancelledPage({
     typeof params.productId === "string" ? params.productId.trim() : "";
   const hasRetryProduct = objectIdPattern.test(productId);
   const retryHref = hasRetryProduct ? `/explore/${productId}` : "/explore";
-
+  const session = await getSessionFormServer();
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12 sm:px-6">
       {/* Decorative background */}
@@ -110,7 +111,9 @@ export default async function PaymentCancelledPage({
               variant="outline"
               size="lg"
               nativeButton={false}
-              render={<Link href="/dashboard/buyer/purchases" />}
+              render={
+                <Link href={`/dashboard/${session?.user.role}/purchases`} />
+              }
               className="h-12 gap-2 rounded-2xl px-7 text-sm font-semibold"
             >
               <ShoppingBag aria-hidden="true" />

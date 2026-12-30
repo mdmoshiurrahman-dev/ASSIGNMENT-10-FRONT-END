@@ -3,13 +3,15 @@ import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { getSessionFormServer } from "@/lib/getSessionFormServer";
 
 export const metadata: Metadata = {
   title: "Payment Successful | PixelMart",
   description: "Your PixelMart payment has been verified successfully.",
 };
 
-export default function PaymentSuccessPage() {
+export default async function PaymentSuccessPage() {
+  const session = await getSessionFormServer()
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12 sm:px-6">
       {/* Decorative background */}
@@ -48,7 +50,7 @@ export default function PaymentSuccessPage() {
             <Button
               size="lg"
               nativeButton={false}
-              render={<Link href="/dashboard/buyer/purchases" />}
+              render={<Link href={`/dashboard/${session?.user.role}/purchases`} />}
               className="h-12 w-full gap-2 rounded-2xl px-7 text-sm font-semibold shadow-lg shadow-primary/25 sm:w-auto"
             >
               Go to My Bookings
