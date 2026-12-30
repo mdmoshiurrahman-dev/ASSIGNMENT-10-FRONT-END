@@ -239,13 +239,6 @@ export function SellerStoreInfoCard({
 
 
       const token = await getJwtTokenInClient();
-      if (!token) {
-        toast.add({
-          type: "error",
-          description: "Your session has expired. Please sign in again.",
-        });
-        return;
-      }
 
       const res = await fetcher(STORE_INFO_ENDPOINT, token, "POST", payload);
       const data = (await res.json().catch(() => null)) as {
@@ -263,7 +256,7 @@ export function SellerStoreInfoCard({
       toast.add({
         type: "success",
         title:"Store information submitted successfully",
-        description: data?.message ?? "Please wait some moment to reviews. It will take upto 24 Hours",
+        description:"Please wait some moment to review. It will take upto 24 Hours",
       });
       router.refresh()
       setImageFile(null);

@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Check,
-  Heart,
-  Loader2,
-  ShieldCheck,
-  ShoppingBag,
-} from "lucide-react";
+import { Check, Heart, Loader2, ShieldCheck, ShoppingBag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -166,7 +160,9 @@ export function ProductDetailPurchaseActions({
             }}
             disabled={isCreatingOrder}
             aria-invalid={Boolean(phoneError)}
-            aria-describedby={phoneError ? `buyer-phone-error-${id}` : undefined}
+            aria-describedby={
+              phoneError ? `buyer-phone-error-${id}` : undefined
+            }
             className="h-10 rounded-xl"
           />
           {phoneError ? (
