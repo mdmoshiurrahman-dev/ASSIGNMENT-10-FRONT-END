@@ -211,8 +211,8 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
       label: "Moderation",
       items: [
         {
-          title: "Reviews",
-          href: "/dashboard/admin/reviews",
+          title: "Support Tickets",
+          href: "/dashboard/admin/support-tickets",
           icon: Flag,
         },
       ],

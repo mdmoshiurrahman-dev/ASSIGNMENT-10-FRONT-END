@@ -60,8 +60,10 @@ export function StoreUpdateReviewReviewPanel({
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reasonDraft, setReasonDraft] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
+  const [rejectError, setRejectError] = useState<string | null>(null);
   const [approveError, setApproveError] = useState<string | null>(null);
   const [isApproving, setIsApproving] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
 
   function handleApproveOpenChange(open: boolean) {
     setApproveOpen(open);
@@ -74,6 +76,7 @@ export function StoreUpdateReviewReviewPanel({
     setRejectOpen(open);
     if (!open) {
       setReasonError(null);
+      setRejectError(null);
     }
   }
 
@@ -85,6 +88,7 @@ export function StoreUpdateReviewReviewPanel({
   function handleOpenReject() {
     setReasonDraft("");
     setReasonError(null);
+    setRejectError(null);
     setRejectOpen(true);
   }
 
@@ -132,7 +136,7 @@ export function StoreUpdateReviewReviewPanel({
     }
   }
 
-  function handleReject() {
+  async function handleReject() {
     const trimmedReason = reasonDraft.trim();
 
     if (!trimmedReason) {
@@ -147,9 +151,50 @@ export function StoreUpdateReviewReviewPanel({
       return;
     }
 
-    setRejectOpen(false);
-    setReasonDraft("");
-    setReasonError(null);
+    setIsRejecting(true);
+    setRejectError(null);
+
+    try {
+      const token = await getJwtTokenInClient();
+
+      if (!token) {
+        setRejectError("Your session has expired. Please sign in again.");
+        return;
+      }
+
+      const res = await fetcher(
+        `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/store-update-requests/${encodeURIComponent(requestId)}/reject`,
+        token,
+        "POST",
+        { rejectionReason: trimmedReason },
+      );
+
+      const data = (await res.json().catch(() => null)) as
+        | ApproveStoreUpdateResponse
+        | null;
+
+      if (!res.ok || !data?.success) {
+        setRejectError(
+          data?.message || "Failed to reject store update. Please try again.",
+        );
+        return;
+      }
+
+      toast.add({
+        type: "success",
+        description: "Store update request rejected.",
+      });
+      setRejectOpen(false);
+      setReasonDraft("");
+      setReasonError(null);
+      router.push(STORE_UPDATE_REVIEW_BASE_PATH);
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to reject store update request:", error);
+      setRejectError("Failed to reject store update. Please try again.");
+    } finally {
+      setIsRejecting(false);
+    }
   }
 
   if (status === "approved") {
@@ -202,7 +247,7 @@ export function StoreUpdateReviewReviewPanel({
           >
             <Button type="button" onClick={handleOpenApprove}>
               <Check data-icon="inline-start" aria-hidden="true" />
-              {isRejected ? "Approve now" : "Approve"}
+              Approve
             </Button>
 
             {!isRejected ? (
@@ -278,7 +323,7 @@ export function StoreUpdateReviewReviewPanel({
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="store-update-rejection-reason">
               Rejection reason
             </Label>
@@ -295,6 +340,7 @@ export function StoreUpdateReviewReviewPanel({
               rows={4}
               maxLength={STORE_UPDATE_REJECTION_REASON_MAX_LENGTH}
               aria-invalid={reasonError ? true : undefined}
+              className="break-words [overflow-wrap:anywhere]"
             />
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Required · This will be shown to the seller</span>
@@ -307,16 +353,30 @@ export function StoreUpdateReviewReviewPanel({
                 {reasonError}
               </p>
             ) : null}
+            {rejectError ? (
+              <p
+                className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                role="alert"
+              >
+                {rejectError}
+              </p>
+            ) : null}
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isRejecting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               type="button"
               variant="destructive"
-              disabled={reasonDraft.trim().length === 0}
-              onClick={handleReject}
+              disabled={reasonDraft.trim().length === 0 || isRejecting}
+              onClick={(event) => {
+                event.preventDefault();
+                void handleReject();
+              }}
             >
+              {isRejecting ? (
+                <Spinner data-icon="inline-start" aria-hidden="true" />
+              ) : null}
               Reject store update
             </AlertDialogAction>
           </AlertDialogFooter>
