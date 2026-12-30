@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format-date";
 
-import { CopyOrderId } from "./copy-order-id";
 import { OrderStatusBadge } from "./order-status-badge";
 import {
   formatCurrency,
@@ -24,19 +23,6 @@ export function OrderTableRow({ order }: OrderTableRowProps) {
 
   return (
     <TableRow>
-      <TableCell className="px-4 py-3">
-        <div className="flex items-center gap-1">
-          <Link
-            href={orderHref}
-            title={order._id}
-            className="font-mono text-xs font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none"
-          >
-            #{order._id.slice(-8)}...
-          </Link>
-          <CopyOrderId orderId={order._id} />
-        </div>
-      </TableCell>
-
       <TableCell className="px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar className="size-9">

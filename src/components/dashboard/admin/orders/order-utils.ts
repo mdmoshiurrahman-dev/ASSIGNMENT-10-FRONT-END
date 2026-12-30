@@ -18,7 +18,6 @@ export const ORDER_FILTER_OPTIONS: Option<OrderFilterStatus>[] = [
 ];
 
 export const ORDER_TABLE_COLUMNS = [
-  { label: "Order ID", className: "px-4" },
   { label: "Buyer", className: "px-4" },
   { label: "Product", className: "px-4" },
   { label: "Amount", className: "px-4 text-right" },
