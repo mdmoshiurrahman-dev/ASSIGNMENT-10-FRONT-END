@@ -8,7 +8,11 @@ import { fetcher } from "@/lib/fetcher";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 
 type PageData =
-  | { status: "ok"; profile: SellerProfileData }
+  | {
+      status: "ok";
+      profile: SellerProfileData;
+      storeInfo: Record<string, unknown> | null;
+    }
   | { status: "error" };
 
 async function getSellerProfilePageData(): Promise<PageData> {
@@ -16,10 +20,12 @@ async function getSellerProfilePageData(): Promise<PageData> {
   if (!token) return { status: "error" };
 
   const profileUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/profile`;
+  const storeInfoUrl = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/profile/store-info`;
 
   try {
-    const [profileRes] = await Promise.all([
+    const [profileRes, storeInfoRes] = await Promise.all([
       fetcher(profileUrl, token, "GET", undefined, "no-store"),
+      fetcher(storeInfoUrl, token, "GET", undefined, "no-store"),
     ]);
 
     if (!profileRes.ok) {
@@ -34,7 +40,17 @@ async function getSellerProfilePageData(): Promise<PageData> {
       return { status: "error" };
     }
 
-    return { status: "ok", profile: profileJson };
+    const storeInfoJson = (await storeInfoRes.json().catch(() => null)) as {
+      success?: boolean;
+      data?: Record<string, unknown> | null;
+    } | null;
+
+    const storeInfo =
+      storeInfoRes.ok && storeInfoJson?.success
+        ? (storeInfoJson.data ?? null)
+        : null;
+
+    return { status: "ok", profile: profileJson, storeInfo };
   } catch (error) {
     console.error("Failed to fetch seller profile page:", error);
     return { status: "error" };
@@ -43,7 +59,7 @@ async function getSellerProfilePageData(): Promise<PageData> {
 
 export default async function SellerProfilePage() {
   const result = await getSellerProfilePageData();
-
+ console.log(result)
   return (
     <div className="flex flex-1 flex-col p-4 md:p-6">
       {result.status === "ok" ? (
