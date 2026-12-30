@@ -1,4 +1,5 @@
 import {
+  ClipboardCheck,
   CreditCard,
   Flag,
   LayoutDashboard,
@@ -178,6 +179,11 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           title: "Seller Applications",
           href: "/dashboard/admin/sellers",
           icon: Store,
+        },
+        {
+          title: "Store Update Review",
+          href: "/dashboard/admin/store-update-review",
+          icon: ClipboardCheck,
         },
       ],
     },
