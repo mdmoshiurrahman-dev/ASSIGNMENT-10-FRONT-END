@@ -127,7 +127,11 @@ export function SellerProfile({ profile, storeInfo }: SellerProfileProps) {
       />
 
       {/* Store Information form */}
-      <SellerStoreInfoCard initial={profile.store} image={profile.image} />
+      <SellerStoreInfoCard
+        initial={profile.store}
+        image={profile.image}
+        isPending={storeInfo?.status === "pending"}
+      />
 
       {/* Store update request status */}
       <SellerStoreInfoRequestCard storeInfo={storeInfo} />

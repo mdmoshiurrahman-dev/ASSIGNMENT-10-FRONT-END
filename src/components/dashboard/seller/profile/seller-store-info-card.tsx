@@ -37,6 +37,7 @@ import {
   sellerStoreInfoSchema,
   type SellerStoreInfoValues,
 } from "./seller-store-info-schema";
+import { useRouter } from "next/navigation";
 
 export const MAX_SOCIAL_LINKS = 5;
 
@@ -53,6 +54,7 @@ export type SellerStoreValues = {
 type SellerStoreInfoCardProps = {
   initial: SellerStoreValues;
   image: string | null;
+  isPending?: boolean;
 };
 
 function getInitials(value: string): string {
@@ -111,6 +113,7 @@ function hasChanges(
 export function SellerStoreInfoCard({
   initial,
   image,
+  isPending,
 }: SellerStoreInfoCardProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const saved = normalizeValues(initial);
@@ -123,7 +126,7 @@ export function SellerStoreInfoCard({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-
+  const router = useRouter()
   function updateDirty(next: {
     socialLinks?: string[];
     imagePreview?: string;
@@ -262,6 +265,7 @@ export function SellerStoreInfoCard({
         title:"Store information submitted successfully",
         description: data?.message ?? "Please wait some moment to reviews. It will take upto 24 Hours",
       });
+      router.refresh()
       setImageFile(null);
     } catch {
       toast.add({
@@ -270,6 +274,7 @@ export function SellerStoreInfoCard({
       });
     } finally {
       setIsSaving(false);
+      
     }
   }
 
@@ -430,34 +435,36 @@ export function SellerStoreInfoCard({
           </FieldGroup>
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={isSaving}
-            onClick={handleReset}
-            className="h-10 px-4"
-          >
-            <RotateCcw data-icon="inline-start" aria-hidden="true" />
-            Reset
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSaving || !isDirty}
-            className="h-10 px-4"
-          >
-            {isSaving ? (
-              <Loader2
-                className="animate-spin"
-                data-icon="inline-start"
-                aria-hidden="true"
-              />
-            ) : (
-              <Save data-icon="inline-start" aria-hidden="true" />
-            )}
-            {isSaving ? "Saving..." : "Save Changes"}
-          </Button>
-        </CardFooter>
+        {!isPending ? (
+          <CardFooter className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-4">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isSaving}
+              onClick={handleReset}
+              className="h-10 px-4"
+            >
+              <RotateCcw data-icon="inline-start" aria-hidden="true" />
+              Reset
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSaving || !isDirty}
+              className="h-10 px-4"
+            >
+              {isSaving ? (
+                <Loader2
+                  className="animate-spin"
+                  data-icon="inline-start"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Save data-icon="inline-start" aria-hidden="true" />
+              )}
+              {isSaving ? "Saving..." : "Save Changes"}
+            </Button>
+          </CardFooter>
+        ) : null}
       </Card>
     </form>
   );

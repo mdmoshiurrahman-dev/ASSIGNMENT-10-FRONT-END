@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -13,6 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format-date";
+
+import { SellerStoreInfoCancelButton } from "./seller-store-info-cancel-button";
 
 export type SellerStoreInfoRequest = {
   _id: string;
@@ -190,17 +191,20 @@ export function SellerStoreInfoRequestCard({
               </ul>
             </RequestField>
           ) : null}
-
-          <RequestField label="Submitted" wide>
-            {formatDateTime(storeInfo.updatedAt)}
-          </RequestField>
         </dl>
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Submitted
+          </span>
+          <span className="text-sm font-medium text-foreground">
+            {formatDateTime(storeInfo.updatedAt)}
+          </span>
+        </div>
       </CardContent>
 
       <CardFooter className="flex justify-end border-t border-border/60 pt-4">
-        <Button type="button" variant="outline" className="h-10 px-4">
-          Cancel Request
-        </Button>
+        <SellerStoreInfoCancelButton />
       </CardFooter>
     </Card>
   );
