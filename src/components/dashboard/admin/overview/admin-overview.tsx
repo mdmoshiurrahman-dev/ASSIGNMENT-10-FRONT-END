@@ -93,7 +93,7 @@ export function AdminOverview({ period, data }: AdminOverviewProps) {
       value: `${data.kpis.paymentSuccessRate.toFixed(1)}%`,
       icon: ShieldCheck,
       delta: null as number | null,
-      note: `${data.paymentTotals.failed} failed · ${data.paymentTotals.pending} pending`,
+      note: `${data.paymentTotals.failed} failed · ${data.paymentTotals.cancelled} cancelled`,
     },
   ];
 
@@ -168,7 +168,7 @@ export function AdminOverview({ period, data }: AdminOverviewProps) {
 
         <ChartCard
           title="Payment health"
-          description={`Breakdown of success, pending, failed, and cancelled payments (${data.paymentTotals.total.toLocaleString("en-US")} total).`}
+          description={`Breakdown of success, failed, and cancelled payments (${data.paymentTotals.total.toLocaleString("en-US")} total).`}
           action={
             <Badge
               variant="outline"

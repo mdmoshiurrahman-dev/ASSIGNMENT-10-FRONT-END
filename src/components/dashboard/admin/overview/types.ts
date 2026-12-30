@@ -21,14 +21,12 @@ export type OrdersOverTimePoint = {
 export type PaymentHealthPoint = {
   label: string;
   success: number;
-  pending: number;
   failed: number;
   cancelled: number;
 };
 
 export type PaymentHealthTotals = {
   success: number;
-  pending: number;
   failed: number;
   cancelled: number;
   total: number;

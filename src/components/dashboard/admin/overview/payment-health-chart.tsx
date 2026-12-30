@@ -22,8 +22,7 @@ type PaymentHealthChartProps = {
 
 const PAYMENT_SERIES = [
   { key: "success", label: "Success", color: "var(--chart-3)" },
-  { key: "pending", label: "Pending", color: "var(--chart-4)" },
-  { key: "failed", label: "Failed", color: "var(--chart-5)" },
+  { key: "failed", label: "Failed", color: "var(--chart-5)"},
   { key: "cancelled", label: "Cancelled", color: "var(--muted-foreground)" },
 ] as const;
 
@@ -38,7 +37,7 @@ export function PaymentHealthChart({ data, totals }: PaymentHealthChartProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {PAYMENT_SERIES.map((series) => {
           const count = totals[series.key];
           const pct =
@@ -78,7 +77,7 @@ export function PaymentHealthChart({ data, totals }: PaymentHealthChartProps) {
         <div
           className="h-[200px] w-full"
           role="img"
-          aria-label="Stacked bar chart showing success, pending, failed, and cancelled payments over time"
+          aria-label="Stacked bar chart showing success, failed, and cancelled payments over time"
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -133,13 +132,6 @@ export function PaymentHealthChart({ data, totals }: PaymentHealthChartProps) {
                 dataKey="success"
                 stackId="payments"
                 fill="var(--chart-3)"
-                maxBarSize={36}
-                isAnimationActive={false}
-              />
-              <Bar
-                dataKey="pending"
-                stackId="payments"
-                fill="var(--chart-4)"
                 maxBarSize={36}
                 isAnimationActive={false}
               />

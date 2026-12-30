@@ -7,6 +7,8 @@ import {
   parseAdminOverviewPeriod,
   type AdminOverviewPeriod,
   type OrdersOverTimePoint,
+  type PaymentHealthPoint,
+  type PaymentHealthTotals,
   type UserCompositionItem,
   type UserGrowthPoint,
 } from "@/components/dashboard/admin/overview";
@@ -46,6 +48,15 @@ type UserCompositionResponse = {
   data?: {
     buyers: number;
     sellers: number;
+  };
+};
+
+type PaymentHealthResponse = {
+  success: boolean;
+  message?: string;
+  data?: PaymentHealthTotals & {
+    period: AdminOverviewPeriod;
+    points: PaymentHealthPoint[];
   };
 };
 
@@ -139,6 +150,35 @@ async function getUserComposition() {
   }
 }
 
+async function getPaymentHealth(period: AdminOverviewPeriod) {
+  const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/summary/payment-health?period=${period}`;
+
+  try {
+    const token = await getJwtInServer();
+    const res = await fetch(url, {
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      next: { revalidate: 3600 },
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const json = (await res.json().catch(() => null)) as
+      | PaymentHealthResponse
+      | null;
+
+    if (!json?.success || !Array.isArray(json.data?.points)) {
+      return null;
+    }
+
+    return json.data;
+  } catch (error) {
+    console.error("Failed to fetch payment health:", error);
+    return null;
+  }
+}
+
 function toUserComposition(data: {
   buyers: number;
   sellers: number;
@@ -158,11 +198,13 @@ export default async function AdminDashboardPage({
   const period = parseAdminOverviewPeriod(params.period);
 
   const sampleData = getDummyAdminOverview(period);
-  const [ordersOverTime, usersOverTime, userComposition] = await Promise.all([
-    getOrdersOverTime(period),
-    getUsersOverTime(period),
-    getUserComposition(),
-  ]);
+  const [ordersOverTime, usersOverTime, userComposition, paymentHealth] =
+    await Promise.all([
+      getOrdersOverTime(period),
+      getUsersOverTime(period),
+      getUserComposition(),
+      getPaymentHealth(period),
+    ]);
 
   // Keep the sample data for the cards that do not have their own API yet.
   const data = {
@@ -171,6 +213,18 @@ export default async function AdminDashboardPage({
       ? toUserComposition(userComposition)
       : sampleData.userComposition,
     userGrowth: usersOverTime ? usersOverTime.points : sampleData.userGrowth,
+    ...(paymentHealth
+      ? {
+          paymentHealth: paymentHealth.points,
+          paymentTotals: {
+            success: paymentHealth.success,
+            failed: paymentHealth.failed,
+            cancelled: paymentHealth.cancelled,
+            total: paymentHealth.total,
+            successRate: paymentHealth.successRate,
+          },
+        }
+      : {}),
     ...(ordersOverTime
       ? {
           ordersOverTime: ordersOverTime.points,

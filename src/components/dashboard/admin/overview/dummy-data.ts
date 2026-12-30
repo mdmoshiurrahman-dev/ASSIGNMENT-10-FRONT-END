@@ -42,13 +42,13 @@ const DUMMY_SEEDS: Record<AdminOverviewPeriod, PeriodSeed> = {
       { label: "Sun", orders: 7, revenue: 6500 },
     ],
     paymentHealth: [
-      { label: "Mon", success: 6, pending: 1, failed: 1, cancelled: 0 },
-      { label: "Tue", success: 8, pending: 2, failed: 0, cancelled: 1 },
-      { label: "Wed", success: 5, pending: 1, failed: 1, cancelled: 1 },
-      { label: "Thu", success: 9, pending: 1, failed: 1, cancelled: 0 },
-      { label: "Fri", success: 12, pending: 2, failed: 1, cancelled: 1 },
-      { label: "Sat", success: 10, pending: 1, failed: 0, cancelled: 1 },
-      { label: "Sun", success: 7, pending: 1, failed: 1, cancelled: 0 },
+      { label: "Mon", success: 6, failed: 1, cancelled: 0 },
+      { label: "Tue", success: 8, failed: 0, cancelled: 1 },
+      { label: "Wed", success: 5, failed: 1, cancelled: 1 },
+      { label: "Thu", success: 9, failed: 1, cancelled: 0 },
+      { label: "Fri", success: 12, failed: 1, cancelled: 1 },
+      { label: "Sat", success: 10, failed: 0, cancelled: 1 },
+      { label: "Sun", success: 7, failed: 1, cancelled: 0 },
     ],
   },
   "30d": {
@@ -69,10 +69,10 @@ const DUMMY_SEEDS: Record<AdminOverviewPeriod, PeriodSeed> = {
       { label: "Wk 4", orders: 67, revenue: 59400 },
     ],
     paymentHealth: [
-      { label: "Wk 1", success: 42, pending: 6, failed: 4, cancelled: 3 },
-      { label: "Wk 2", success: 54, pending: 7, failed: 5, cancelled: 2 },
-      { label: "Wk 3", success: 49, pending: 5, failed: 3, cancelled: 4 },
-      { label: "Wk 4", success: 67, pending: 8, failed: 4, cancelled: 3 },
+      { label: "Wk 1", success: 42, failed: 4, cancelled: 3 },
+      { label: "Wk 2", success: 54, failed: 5, cancelled: 2 },
+      { label: "Wk 3", success: 49, failed: 3, cancelled: 4 },
+      { label: "Wk 4", success: 67, failed: 4, cancelled: 3 },
     ],
   },
   "90d": {
@@ -91,9 +91,9 @@ const DUMMY_SEEDS: Record<AdminOverviewPeriod, PeriodSeed> = {
       { label: "Dec", orders: 226, revenue: 204800 },
     ],
     paymentHealth: [
-      { label: "Oct", success: 148, pending: 19, failed: 12, cancelled: 9 },
-      { label: "Nov", success: 189, pending: 21, failed: 14, cancelled: 11 },
-      { label: "Dec", success: 226, pending: 24, failed: 11, cancelled: 13 },
+      { label: "Oct", success: 148, failed: 12, cancelled: 9 },
+      { label: "Nov", success: 189, failed: 14, cancelled: 11 },
+      { label: "Dec", success: 226, failed: 11, cancelled: 13 },
     ],
   },
   all: {
@@ -118,12 +118,12 @@ const DUMMY_SEEDS: Record<AdminOverviewPeriod, PeriodSeed> = {
       { label: "Dec", orders: 226, revenue: 204800 },
     ],
     paymentHealth: [
-      { label: "Jul", success: 68, pending: 9, failed: 7, cancelled: 6 },
-      { label: "Aug", success: 94, pending: 11, failed: 8, cancelled: 7 },
-      { label: "Sep", success: 118, pending: 15, failed: 10, cancelled: 8 },
-      { label: "Oct", success: 148, pending: 19, failed: 12, cancelled: 9 },
-      { label: "Nov", success: 189, pending: 21, failed: 14, cancelled: 11 },
-      { label: "Dec", success: 226, pending: 24, failed: 11, cancelled: 13 },
+      { label: "Jul", success: 68, failed: 7, cancelled: 6 },
+      { label: "Aug", success: 94, failed: 8, cancelled: 7 },
+      { label: "Sep", success: 118, failed: 10, cancelled: 8 },
+      { label: "Oct", success: 148, failed: 12, cancelled: 9 },
+      { label: "Nov", success: 189, failed: 14, cancelled: 11 },
+      { label: "Dec", success: 226, failed: 11, cancelled: 13 },
     ],
   },
 };
@@ -146,19 +146,15 @@ export function getDummyAdminOverview(
   const paymentTotals = seed.paymentHealth.reduce(
     (acc, item) => {
       acc.success += item.success;
-      acc.pending += item.pending;
       acc.failed += item.failed;
       acc.cancelled += item.cancelled;
       return acc;
     },
-    { success: 0, pending: 0, failed: 0, cancelled: 0 },
+    { success: 0, failed: 0, cancelled: 0 },
   );
 
   const totalPayments =
-    paymentTotals.success +
-    paymentTotals.pending +
-    paymentTotals.failed +
-    paymentTotals.cancelled;
+    paymentTotals.success + paymentTotals.failed + paymentTotals.cancelled;
   const successRate =
     totalPayments > 0
       ? Number(((paymentTotals.success / totalPayments) * 100).toFixed(1))
