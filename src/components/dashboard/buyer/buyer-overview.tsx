@@ -12,6 +12,8 @@ export type BuyerOverviewProps = {
   totalSpent: number;
   lastPurchaseDate: string | null;
   recentPurchases: PurchaseItem[];
+  title?: string;
+  purchasesBasePath?: string;
 };
 
 export function BuyerOverview({
@@ -19,12 +21,14 @@ export function BuyerOverview({
   totalSpent,
   lastPurchaseDate,
   recentPurchases,
+  title = "Buyer Overview",
+  purchasesBasePath = "/dashboard/buyer/purchases",
 }: BuyerOverviewProps) {
   return (
     <div className="space-y-8 p-4 md:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Buyer Overview</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Track your spending and jump back into your recent purchases.
           </p>
@@ -103,7 +107,7 @@ export function BuyerOverview({
             variant="outline"
             size="sm"
             nativeButton={false}
-            render={<Link href="/dashboard/buyer/purchases" />}
+            render={<Link href={purchasesBasePath} />}
             className="gap-1.5"
           >
             <span>View all</span>
@@ -113,7 +117,7 @@ export function BuyerOverview({
 
         <MyPurchasesTable
           purchases={recentPurchases}
-          basePath="/dashboard/buyer/purchases"
+          basePath={purchasesBasePath}
         />
       </section>
     </div>
