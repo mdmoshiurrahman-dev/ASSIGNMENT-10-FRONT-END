@@ -8,6 +8,7 @@ import {
   PlusCircle,
   ReceiptText,
   ShoppingBag,
+  ShoppingCart,
   Star,
   Store,
   UserRound,
@@ -142,6 +143,21 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           title: "Reviews",
           href: "/dashboard/seller/reviews",
           icon: Star,
+        },
+      ],
+    },
+    {
+      label: "My Shopping",
+      items: [
+        {
+          title: "Shopping Summary",
+          href: "/dashboard/seller/shopping",
+          icon: ShoppingCart,
+        },
+        {
+          title: "Purchases",
+          href: "/dashboard/seller/purchases",
+          icon: ShoppingBag,
         },
       ],
     },
