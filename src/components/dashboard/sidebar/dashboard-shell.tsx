@@ -20,9 +20,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <TooltipProvider>
           <SidebarProvider>
             <AppSidebar role={data?.user.role as DashboardRole} user={data?.user as DashboardUser} />
-            <SidebarInset>
+            <SidebarInset className="min-w-0">
               <DashboardHeader/>
-              <div className="flex flex-1 flex-col">{children}</div>
+              <div className="flex min-w-0 flex-1 flex-col">{children}</div>
             </SidebarInset>
           </SidebarProvider>
         </TooltipProvider>

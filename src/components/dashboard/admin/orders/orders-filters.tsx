@@ -1,0 +1,199 @@
+"use client";
+
+import { Search, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import {
+  DEFAULT_ORDER_STATUS_FILTER,
+  ORDER_FILTER_OPTIONS,
+  parseOrderStatusFilter,
+} from "./order-utils";
+import type { OrderFilterStatus } from "./types";
+
+const SEARCH_DEBOUNCE_MS = 350;
+
+type FilterUpdates = {
+  search?: string;
+  status?: OrderFilterStatus;
+};
+
+export function OrdersFilters() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const searchParam = searchParams.get("search") ?? "";
+  const statusParam = parseOrderStatusFilter(searchParams.get("status"));
+
+  const [searchQuery, setSearchQuery] = useState(searchParam);
+  const [statusFilter, setStatusFilter] = useState(statusParam);
+  const [lastUrlFilters, setLastUrlFilters] = useState({
+    search: searchParam,
+    status: statusParam,
+  });
+
+  // Keep local filter state in sync when the URL changes (back/forward or clear).
+  if (
+    lastUrlFilters.search !== searchParam ||
+    lastUrlFilters.status !== statusParam
+  ) {
+    setLastUrlFilters({
+      search: searchParam,
+      status: statusParam,
+    });
+
+    if (lastUrlFilters.search !== searchParam) {
+      setSearchQuery(searchParam);
+    }
+
+    if (lastUrlFilters.status !== statusParam) {
+      setStatusFilter(statusParam);
+    }
+  }
+
+  const updateQueryParams = useCallback(
+    (updates: FilterUpdates) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      // Changing any filter should return the user to the first page.
+      params.delete("page");
+
+      if (updates.search !== undefined) {
+        const search = updates.search.trim();
+        if (search) {
+          params.set("search", search);
+        } else {
+          params.delete("search");
+        }
+      }
+
+      if (updates.status !== undefined) {
+        if (updates.status === DEFAULT_ORDER_STATUS_FILTER) {
+          params.delete("status");
+        } else {
+          params.set("status", updates.status);
+        }
+      }
+
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
+
+  useEffect(() => {
+    const trimmedSearch = searchQuery.trim();
+
+    if (trimmedSearch === searchParam) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      updateQueryParams({ search: trimmedSearch });
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery, searchParam, updateQueryParams]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    statusFilter !== DEFAULT_ORDER_STATUS_FILTER;
+
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+  }
+
+  function handleClearSearch() {
+    setSearchQuery("");
+    updateQueryParams({ search: "" });
+  }
+
+  function handleStatusChange(value: string | null) {
+    const nextStatus = parseOrderStatusFilter(value);
+    setStatusFilter(nextStatus);
+    updateQueryParams({ status: nextStatus });
+  }
+
+  function handleClearFilters() {
+    setSearchQuery("");
+    setStatusFilter(DEFAULT_ORDER_STATUS_FILTER);
+    updateQueryParams({
+      search: "",
+      status: DEFAULT_ORDER_STATUS_FILTER,
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="relative w-full sm:max-w-sm sm:flex-1">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          value={searchQuery}
+          onChange={(event) => handleSearchChange(event.target.value)}
+          placeholder="Search by Order ID or buyer email..."
+          aria-label="Search orders by Order ID or buyer email"
+          className="pr-9 pl-8"
+        />
+        {searchQuery ? (
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            aria-label="Clear search"
+            className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+
+      <Select
+        items={ORDER_FILTER_OPTIONS}
+        value={statusFilter}
+        onValueChange={handleStatusChange}
+      >
+        <SelectTrigger
+          className="w-full sm:w-[160px]"
+          aria-label="Filter orders by payment status"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {ORDER_FILTER_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      {hasActiveFilters ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleClearFilters}
+          className="cursor-pointer self-start text-muted-foreground hover:text-foreground sm:self-auto"
+        >
+          <X data-icon="inline-start" aria-hidden="true" />
+          Clear filters
+        </Button>
+      ) : null}
+    </div>
+  );
+}
