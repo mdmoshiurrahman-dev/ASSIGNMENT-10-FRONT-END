@@ -19,11 +19,13 @@ const STATUS_BADGE_STYLES: Record<PurchasePaymentStatus, string> = {
 type PurchaseDetailHeaderProps = {
   status: PurchasePaymentStatus;
   paidAt: string | null;
+  backHref?: string;
 };
 
 export function PurchaseDetailHeader({
   status,
   paidAt,
+  backHref = "/dashboard/buyer/purchases",
 }: PurchaseDetailHeaderProps) {
   const paidText = paidAt
     ? `Paid on ${formatDateTime(paidAt)}`
@@ -35,7 +37,7 @@ export function PurchaseDetailHeader({
         variant="ghost"
         size="sm"
         nativeButton={false}
-        render={<Link href="/dashboard/buyer/purchases" />}
+        render={<Link href={backHref} />}
         className="w-fit"
       >
         <ArrowLeft data-icon="inline-start" aria-hidden="true" />

@@ -16,6 +16,7 @@ import type { PurchaseDetailData, PurchaseReview } from "./types";
 
 export type PurchaseDetailProps = {
   id: string;
+  backHref?: string;
 };
 
 type PurchaseDetailApiResponse = {
@@ -91,7 +92,7 @@ async function getMyReview(
   }
 }
 
-export async function PurchaseDetail({ id }: PurchaseDetailProps) {
+export async function PurchaseDetail({ id, backHref }: PurchaseDetailProps) {
   const token = (await getJwtInServer()) ?? "";
   const result = await getPurchaseDetail(id, token);
 
@@ -125,6 +126,7 @@ export async function PurchaseDetail({ id }: PurchaseDetailProps) {
       <PurchaseDetailHeader
         status={details.paymentStatus}
         paidAt={details.paidAt}
+        backHref={backHref}
       />
 
       <ProductCard product={details.product} seller={details.seller} />
