@@ -10,12 +10,12 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { ENVIRONMENTVARIABLES } from "@/app/env";
 import { ProfilePhotoUpload } from "@/components/dashboard/shared/profile-photo-upload";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -29,6 +29,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { fetcher } from "@/lib/fetcher";
+import { getJwtTokenInClient } from "@/lib/getJwtInClient";
 import { uploadImageToImgBB } from "@/lib/imgbb";
 
 import {
@@ -37,6 +39,8 @@ import {
 } from "./seller-store-info-schema";
 
 export const MAX_SOCIAL_LINKS = 5;
+
+const STORE_INFO_ENDPOINT = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/seller/profile/store-info`;
 
 export type SellerStoreValues = {
   storeName: string;
@@ -207,11 +211,11 @@ export function SellerStoreInfoCard({
       changed.socialLinks = values.socialLinks;
     }
 
-    let nextImage: string | null | undefined;
+    setIsSaving(true);
+    try {
+      let nextImage: string | null | undefined;
 
-    if (imageFile) {
-      setIsSaving(true);
-      try {
+      if (imageFile) {
         const uploadedUrl = await uploadImageToImgBB(imageFile);
         if (!uploadedUrl) {
           toast.add({
@@ -221,21 +225,52 @@ export function SellerStoreInfoCard({
           return;
         }
         nextImage = uploadedUrl;
-      } finally {
-        setIsSaving(false);
+      } else if (imagePreview !== (savedImage ?? "")) {
+        nextImage = imagePreview || null;
       }
-    } else if (imagePreview !== (savedImage ?? "")) {
-      nextImage = imagePreview || null;
+
+      const payload = {
+        ...changed,
+        ...(nextImage !== undefined ? { image: nextImage } : {}),
+      };
+
+
+      const token = await getJwtTokenInClient();
+      if (!token) {
+        toast.add({
+          type: "error",
+          description: "Your session has expired. Please sign in again.",
+        });
+        return;
+      }
+
+      const res = await fetcher(STORE_INFO_ENDPOINT, token, "POST", payload);
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+      } | null;
+
+      if (!res.ok) {
+        toast.add({
+          type: "error",
+          description: data?.message ?? "Failed to save store information.",
+        });
+        return;
+      }
+
+      toast.add({
+        type: "success",
+        title:"Store information submitted successfully",
+        description: data?.message ?? "Please wait some moment to reviews. It will take upto 24 Hours",
+      });
+      setImageFile(null);
+    } catch {
+      toast.add({
+        type: "error",
+        description: "Something went wrong while saving store information.",
+      });
+    } finally {
+      setIsSaving(false);
     }
-
-    const payload = {
-      ...changed,
-      ...(nextImage !== undefined ? { image: nextImage } : {}),
-    };
-
-    if (Object.keys(payload).length === 0) return;
-
-    console.log("Store info payload:", payload);
   }
 
   return (
