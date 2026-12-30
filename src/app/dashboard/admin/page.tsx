@@ -7,6 +7,8 @@ import {
   parseAdminOverviewPeriod,
   type AdminOverviewPeriod,
   type OrdersOverTimePoint,
+  type UserCompositionItem,
+  type UserGrowthPoint,
 } from "@/components/dashboard/admin/overview";
 import { getJwtInServer } from "@/lib/getJwtInServer";
 
@@ -24,6 +26,26 @@ type OrdersOverTimeResponse = {
     points: OrdersOverTimePoint[];
     totalOrders: number;
     totalRevenue: number;
+  };
+};
+
+type UsersOverTimeResponse = {
+  success: boolean;
+  message?: string;
+  data?: {
+    period: AdminOverviewPeriod;
+    points: UserGrowthPoint[];
+    totalBuyers: number;
+    totalSellers: number;
+  };
+};
+
+type UserCompositionResponse = {
+  success: boolean;
+  message?: string;
+  data?: {
+    buyers: number;
+    sellers: number;
   };
 };
 
@@ -49,12 +71,82 @@ async function getOrdersOverTime(period: AdminOverviewPeriod) {
     if (!json?.success || !Array.isArray(json.data?.points)) {
       return null;
     }
-   console.log(json.data);
+
     return json.data;
   } catch (error) {
     console.error("Failed to fetch orders over time:", error);
     return null;
   }
+}
+
+async function getUsersOverTime(period: AdminOverviewPeriod) {
+  const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/summary/users-over-time?period=${period}`;
+
+  try {
+    const token = await getJwtInServer();
+    // Cache the users-over-time data for 1 hour.
+    const res = await fetch(url, {
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      next: { revalidate: 3600 },
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const json = (await res.json().catch(() => null)) as
+      | UsersOverTimeResponse
+      | null;
+
+    if (!json?.success || !Array.isArray(json.data?.points)) {
+      return null;
+    }
+
+    return json.data;
+  } catch (error) {
+    console.error("Failed to fetch users over time:", error);
+    return null;
+  }
+}
+
+async function getUserComposition() {
+  const url = `${ENVIRONMENTVARIABLES.apiBaseUrl}/api/v1/admin/summary/user-composition`;
+
+  try {
+    const token = await getJwtInServer();
+    // Cache the user composition data for 1 hour.
+    const res = await fetch(url, {
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      next: { revalidate: 3600 },
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const json = (await res.json().catch(() => null)) as
+      | UserCompositionResponse
+      | null;
+
+    if (!json?.success || !json.data) {
+      return null;
+    }
+
+    return json.data;
+  } catch (error) {
+    console.error("Failed to fetch user composition:", error);
+    return null;
+  }
+}
+
+function toUserComposition(data: {
+  buyers: number;
+  sellers: number;
+}): UserCompositionItem[] {
+  return [
+    { role: "Buyers", count: data.buyers, color: "var(--chart-1)" },
+    { role: "Sellers", count: data.sellers, color: "var(--chart-2)" },
+  ];
 }
 
 export default async function AdminDashboardPage({
@@ -66,21 +158,31 @@ export default async function AdminDashboardPage({
   const period = parseAdminOverviewPeriod(params.period);
 
   const sampleData = getDummyAdminOverview(period);
-  const ordersOverTime = await getOrdersOverTime(period);
+  const [ordersOverTime, usersOverTime, userComposition] = await Promise.all([
+    getOrdersOverTime(period),
+    getUsersOverTime(period),
+    getUserComposition(),
+  ]);
 
-  // Keep the sample data for the other cards until they have their own API.
-  const data = ordersOverTime
-    ? {
-        ...sampleData,
-        ordersOverTime: ordersOverTime.points,
-        kpis: {
-          ...sampleData.kpis,
-          paidOrders: ordersOverTime.totalOrders,
-          grossRevenue: ordersOverTime.totalRevenue,
-          platformFee: Math.round(ordersOverTime.totalRevenue * 0.1),
-        },
-      }
-    : sampleData;
+  // Keep the sample data for the cards that do not have their own API yet.
+  const data = {
+    ...sampleData,
+    userComposition: userComposition
+      ? toUserComposition(userComposition)
+      : sampleData.userComposition,
+    userGrowth: usersOverTime ? usersOverTime.points : sampleData.userGrowth,
+    ...(ordersOverTime
+      ? {
+          ordersOverTime: ordersOverTime.points,
+          kpis: {
+            ...sampleData.kpis,
+            paidOrders: ordersOverTime.totalOrders,
+            grossRevenue: ordersOverTime.totalRevenue,
+            platformFee: Math.round(ordersOverTime.totalRevenue * 0.1),
+          },
+        }
+      : {}),
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
