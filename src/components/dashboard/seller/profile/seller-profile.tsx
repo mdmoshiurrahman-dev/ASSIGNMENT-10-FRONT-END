@@ -32,6 +32,10 @@ import {
   SellerStoreInfoCard,
   type SellerStoreValues,
 } from "./seller-store-info-card";
+import {
+  SellerStoreInfoRequestCard,
+  type SellerStoreInfoRequest,
+} from "./seller-store-info-request-card";
 
 export type SellerProfileData = {
   id: string;
@@ -56,9 +60,10 @@ function getInitials(name: string): string {
 
 type SellerProfileProps = {
   profile: SellerProfileData;
+  storeInfo: SellerStoreInfoRequest | null;
 };
 
-export function SellerProfile({ profile }: SellerProfileProps) {
+export function SellerProfile({ profile, storeInfo }: SellerProfileProps) {
   const sellerPersonalInfo: SellerPersonalInfo = {
     name: profile.name,
     phone: profile.phone,
@@ -123,6 +128,9 @@ export function SellerProfile({ profile }: SellerProfileProps) {
 
       {/* Store Information form */}
       <SellerStoreInfoCard initial={profile.store} image={profile.image} />
+
+      {/* Store update request status */}
+      <SellerStoreInfoRequestCard storeInfo={storeInfo} />
 
       {/* Read-Only Account Information */}
       <Card className="border-border/80">

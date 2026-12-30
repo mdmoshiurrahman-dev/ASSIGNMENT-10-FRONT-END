@@ -2,6 +2,7 @@ import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
   SellerProfile,
   type SellerProfileData,
+  type SellerStoreInfoRequest,
 } from "@/components/dashboard/seller/profile";
 import { SellerProfileError } from "@/components/dashboard/seller/profile/seller-profile-error";
 import { fetcher } from "@/lib/fetcher";
@@ -11,7 +12,7 @@ type PageData =
   | {
       status: "ok";
       profile: SellerProfileData;
-      storeInfo: Record<string, unknown> | null;
+      storeInfo: SellerStoreInfoRequest | null;
     }
   | { status: "error" };
 
@@ -42,7 +43,7 @@ async function getSellerProfilePageData(): Promise<PageData> {
 
     const storeInfoJson = (await storeInfoRes.json().catch(() => null)) as {
       success?: boolean;
-      data?: Record<string, unknown> | null;
+      data?: SellerStoreInfoRequest | null;
     } | null;
 
     const storeInfo =
@@ -59,11 +60,11 @@ async function getSellerProfilePageData(): Promise<PageData> {
 
 export default async function SellerProfilePage() {
   const result = await getSellerProfilePageData();
- console.log(result)
+
   return (
     <div className="flex flex-1 flex-col p-4 md:p-6">
       {result.status === "ok" ? (
-        <SellerProfile profile={result.profile} />
+        <SellerProfile profile={result.profile} storeInfo={result.storeInfo} />
       ) : (
         <SellerProfileError />
       )}
