@@ -1,6 +1,5 @@
 import {
   ClipboardCheck,
-  CreditCard,
   Flag,
   LayoutDashboard,
   Package,
@@ -13,7 +12,6 @@ import {
   Store,
   UserRound,
   UsersRound,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -135,11 +133,6 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           icon: ReceiptText,
         },
         {
-          title: "Withdraw",
-          href: "/dashboard/seller/earnings",
-          icon: Wallet,
-        },
-        {
           title: "Reviews",
           href: "/dashboard/seller/reviews",
           icon: Star,
@@ -215,11 +208,6 @@ export const dashboardNav: Record<DashboardRole, DashboardNavGroup[]> = {
           title: "Orders",
           href: "/dashboard/admin/orders",
           icon: ReceiptText,
-        },
-        {
-          title: "Payments",
-          href: "/dashboard/admin/payments",
-          icon: CreditCard,
         },
       ],
     },
