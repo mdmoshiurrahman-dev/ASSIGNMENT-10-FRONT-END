@@ -189,7 +189,7 @@ export function Chatbot() {
   return (
     <div
       ref={containerRef}
-      className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
+      className="pointer-events-none fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
     >
       <div
         id="public-chatbot-panel"
@@ -378,7 +378,7 @@ export function Chatbot() {
           aria-expanded={isOpen}
           aria-controls="public-chatbot-panel"
           aria-label="Open chat assistant"
-          className="size-13 rounded-full shadow-lg shadow-primary/25 transition-transform duration-200 hover:scale-105 active:scale-95"
+          className="pointer-events-auto size-13 rounded-full shadow-lg shadow-primary/25 transition-transform duration-200 hover:scale-105 active:scale-95"
         >
           <MessageSquare className="size-5.5" />
         </Button>
