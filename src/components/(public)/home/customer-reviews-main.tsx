@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import { ENVIRONMENTVARIABLES } from "@/app/env";
 import {
   CustomerReviews,

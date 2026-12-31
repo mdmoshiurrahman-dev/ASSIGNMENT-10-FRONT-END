@@ -1,5 +1,4 @@
 import type {
-  SupportTicket,
   SupportTicketStatus,
   SupportTicketTopic,
 } from "./types";

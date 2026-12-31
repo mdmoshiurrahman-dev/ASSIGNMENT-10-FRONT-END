@@ -6,7 +6,6 @@ import { ReviewsToolbar } from "./reviews-toolbar";
 import {
   DEFAULT_REVIEWS_RATING,
   DEFAULT_REVIEWS_SORT,
-  parseReviewPage,
   parseReviewRating,
   parseReviewSort,
   REVIEWS_BASE_PATH,
@@ -41,7 +40,6 @@ export function SellerReviews({
   const q = getQueryValue(searchParams.q).trim();
   const rating = parseReviewRating(getQueryValue(searchParams.rating));
   const sort = parseReviewSort(getQueryValue(searchParams.sort));
-  const page = parseReviewPage(getQueryValue(searchParams.page));
 
   const hasFilters =
     Boolean(q) ||

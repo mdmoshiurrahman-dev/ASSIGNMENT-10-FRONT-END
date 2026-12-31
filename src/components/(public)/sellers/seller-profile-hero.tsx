@@ -1,9 +1,6 @@
 import Image from "next/image";
 import {
-  BadgeCheck,
   Calendar,
-  ExternalLink,
-  Globe,
   Mail,
   Package,
   ShoppingBag,
@@ -22,14 +19,6 @@ function formatJoinedDate(dateString: string) {
   const date = new Date(dateString);
   if (Number.isNaN(date.getTime())) return "New creator";
   return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-}
-
-function getLinkLabel(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "Website";
-  }
 }
 
 function getInitials(name: string) {

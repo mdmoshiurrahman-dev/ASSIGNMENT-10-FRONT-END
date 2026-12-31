@@ -3,7 +3,6 @@ import {
   CircleCheck,
   Lock,
   ReceiptText,
-  RefreshCw,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -23,22 +22,10 @@ type OrderDetailHeaderProps = {
   className?: string;
 };
 
-function getOrderReference(orderId: string): string {
-  const trimmedId = orderId.trim();
-
-  if (!trimmedId) {
-    return "Order";
-  }
-
-  return trimmedId.length > 8 ? trimmedId.slice(-8) : trimmedId;
-}
-
 export function OrderDetailHeader({
   order,
   className,
 }: OrderDetailHeaderProps) {
-  const orderReference = getOrderReference(order.orderId);
-
   return (
     <Card className={cn("relative overflow-hidden", className)}>
       <div

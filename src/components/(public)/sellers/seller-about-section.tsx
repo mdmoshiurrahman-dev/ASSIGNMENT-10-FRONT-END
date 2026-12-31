@@ -1,4 +1,4 @@
-import { ExternalLink, Globe, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { ExternalLink, Globe, Mail, Sparkles } from "lucide-react";
 
 import type { SellerProfileData } from "./types";
 

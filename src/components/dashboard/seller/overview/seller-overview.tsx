@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Package, ShoppingCart, Star, Wallet } from "lucide-react";
 
 import { formatPurchaseAmount } from "@/components/dashboard/shared/my-purchases/purchase-utils";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,

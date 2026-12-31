@@ -1,7 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format-date";
-
-import { ProductStatusBadge } from "../product-status-badge";
 import { ProductDetailActions } from "./product-detail-actions";
 import type { SellerProductDetail } from "./types";
 

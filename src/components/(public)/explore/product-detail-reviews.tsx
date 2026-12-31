@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BadgeCheck, MessageSquare, ShieldCheck, Star } from "lucide-react";
+import { MessageSquare, Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
